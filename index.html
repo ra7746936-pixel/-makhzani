@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مخزني</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0E6B55">
+<meta name="theme-color" content="#0A1628">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=50">
+<script>(function(){try{var t=localStorage.getItem("makhzani-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css?v=53">
 <script>
 /* ===== إعدادات الترخيص: للنسخة اللي بتبعتها للعملاء بس ===== */
 var LICENSE_PUBLIC_KEY = '';
@@ -35,8 +36,8 @@ setTimeout(function(){
 <div class="wrap" id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">
-      <h1>مخزني</h1>
-      <div class="brand-r"><span id="who" class="chip who"></span><button id="lock-now" class="btn ghost sm" type="button" data-act="logout" hidden>قفل</button><span id="sync" class="chip">بيحمّل…</span></div>
+      <h1 class="brandh"><img class="brand-logo" src="logo-sm.png?v=53" alt="" width="44" height="44"><span>مخزني</span></h1>
+      <div class="brand-r"><button id="theme-btn" class="btn ghost sm theme-btn" type="button" aria-label="تبديل بين الوضع الفاتح والغامق" title="فاتح / غامق">☀</button><span id="who" class="chip who"></span><button id="lock-now" class="btn ghost sm" type="button" data-act="logout" hidden>قفل</button><span id="sync" class="chip">بيحمّل…</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="الشاشات">
       <button class="tab" role="tab" data-tab="sell" id="t-sell">البيع</button>
@@ -683,6 +684,7 @@ setTimeout(function(){
 
 <div id="cloud" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
+    <img class="login-logo" src="logo-lg.png?v=53" alt="Eng.Ramzy" width="150" height="150">
     <h1>مخزني</h1>
     <h2 id="cd-title">بيتصل…</h2>
     <p class="hint" id="cd-msg"></p>
@@ -703,6 +705,7 @@ setTimeout(function(){
 
 <div id="lock" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
+    <img class="login-logo" src="logo-lg.png?v=53" alt="Eng.Ramzy" width="150" height="150">
     <h1>مخزني</h1>
     <h2 id="lock-title">التطبيق محتاج تفعيل</h2>
     <p class="hint" id="lock-msg"></p>
@@ -726,6 +729,7 @@ setTimeout(function(){
 
 <div id="auth" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
+    <img class="login-logo" src="logo-lg.png?v=53" alt="Eng.Ramzy" width="150" height="150">
     <h1>مخزني</h1>
     <h2 id="au-title">تسجيل الدخول</h2>
     <p class="hint" id="au-msg"></p>
@@ -763,14 +767,14 @@ setTimeout(function(){
   </div>
 </div>
 
-<script src="fb.js?v=50" charset="utf-8"></script>
-<script src="app1.js?v=50" charset="utf-8"></script>
-<script src="app2.js?v=50" charset="utf-8"></script>
-<script src="app3.js?v=50" charset="utf-8"></script>
-<script src="cloud.js?v=50" charset="utf-8"></script>
-<script src="app4.js?v=50" charset="utf-8"></script>
-<script src="qr.js?v=50" charset="utf-8"></script>
-<script src="app6.js?v=50" charset="utf-8"></script>
-<script src="app5.js?v=50" charset="utf-8"></script>
+<script src="fb.js?v=53" charset="utf-8"></script>
+<script src="app1.js?v=53" charset="utf-8"></script>
+<script src="app2.js?v=53" charset="utf-8"></script>
+<script src="app3.js?v=53" charset="utf-8"></script>
+<script src="cloud.js?v=53" charset="utf-8"></script>
+<script src="app4.js?v=53" charset="utf-8"></script>
+<script src="qr.js?v=53" charset="utf-8"></script>
+<script src="app6.js?v=53" charset="utf-8"></script>
+<script src="app5.js?v=53" charset="utf-8"></script>
 </body>
 </html>

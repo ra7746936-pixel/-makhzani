@@ -4,35 +4,34 @@
 
 /* Layout: ثلاث شاشات (بيع / مخزن / تقرير). البيع: قايمة أصناف جنب الفاتورة، وعلى الموبايل الفاتورة فوق. */
 :root{
-  --bg:#F1F5F3;
+  --bg:#EDF2FA;
   --surface:#FFFFFF;
-  --surface2:#E6EDEA;
-  --ink:#16211D;
-  --muted:#586963;
-  --line:#D2DCD7;
-  --accent:#0E6B55;
+  --surface2:#E0EAF6;
+  --ink:#0F1E33;
+  --muted:#52647E;
+  --line:#C9D7EA;
+  --accent:#1565C0;
   --accent-ink:#FFFFFF;
   --ok-bg:#D6EFE5; --ok-ink:#0A5240;
-  --warn-bg:#FBEBC8; --warn-ink:#7A4B00;
+  --warn-bg:#FDE6CF; --warn-ink:#8A4208;
   --bad-bg:#F8DAD5; --bad-ink:#8F2A1F;
   --font-display:'Reem Kufi','Cairo',system-ui,sans-serif;
   --font-body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0E1512; --surface:#17211D; --surface2:#1F2C27; --ink:#E6EFEB; --muted:#9BAEA6; --line:#2B3B35;
-    --accent:#4CC3A0; --accent-ink:#06231B;
+/* الكحلي هو الأساسي على أي جهاز (زي الشعار). الفاتح بس لو data-theme="light" */
+:root:not([data-theme="light"]){
+    --bg:#0A1628; --surface:#112038; --surface2:#182B4A; --ink:#E8F1FB; --muted:#93A8C4; --line:#223A5E;
+    --accent:#3AAEF5; --accent-ink:#04182B;
     --ok-bg:#12372D; --ok-ink:#8FE0C4;
-    --warn-bg:#3D2E0E; --warn-ink:#F3C772;
+    --warn-bg:#3A230F; --warn-ink:#FFB474;
     --bad-bg:#42201B; --bad-ink:#F5A89D;
     color-scheme:dark;
   }
-}
 :root[data-theme="dark"]{
-  --bg:#0E1512; --surface:#17211D; --surface2:#1F2C27; --ink:#E6EFEB; --muted:#9BAEA6; --line:#2B3B35;
-  --accent:#4CC3A0; --accent-ink:#06231B;
+  --bg:#0A1628; --surface:#112038; --surface2:#182B4A; --ink:#E8F1FB; --muted:#93A8C4; --line:#223A5E;
+  --accent:#3AAEF5; --accent-ink:#04182B;
   --ok-bg:#12372D; --ok-ink:#8FE0C4;
-  --warn-bg:#3D2E0E; --warn-ink:#F3C772;
+  --warn-bg:#3A230F; --warn-ink:#FFB474;
   --bad-bg:#42201B; --bad-ink:#F5A89D;
   color-scheme:dark;
 }
@@ -284,7 +283,7 @@ html.authing #app{display:none}
 #cd-form[hidden]{display:none}
 
 .bk-warn{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#6b4a00;border:1px solid #f0d58a;font-size:.92rem;line-height:1.6}
-@media (prefers-color-scheme: dark){ .bk-warn{background:#3a2f0e;color:#f3d98b;border-color:#6b5517} }
+:root:not([data-theme="light"]) .bk-warn{background:#3a2f0e;color:#f3d98b;border-color:#6b5517}
 .bk-warn[hidden]{display:none}
 
 #plist li{display:flex;flex-direction:column;gap:4px}
@@ -352,3 +351,10 @@ select[size]:not([size="1"]){width:100%;min-height:120px}
 
 /* ترقيم بنود الفاتورة */
 .cl-name .ln{display:inline-block;min-width:22px;height:22px;line-height:22px;margin-inline-end:8px;border-radius:11px;background:var(--surface2,var(--bg));color:var(--muted);font-size:12px;font-weight:700;text-align:center;vertical-align:middle}
+
+/* شعار Eng.Ramzy */
+.brandh{display:flex;align-items:center;gap:10px;margin:0}
+.brand-logo{width:44px;height:44px;border-radius:50%;object-fit:cover;overflow:hidden;background:#0A1B33;box-shadow:0 0 0 2px var(--line),0 2px 10px rgba(0,0,0,.35);flex:none}
+.login-logo{display:block;width:150px;height:150px;margin:0 auto 10px;border-radius:50%;object-fit:cover;overflow:hidden;background:#0A1B33;box-shadow:0 0 0 2px var(--line),0 6px 22px rgba(0,0,0,.4)}
+
+.theme-btn{min-width:40px;font-size:18px;line-height:1;padding-inline:10px}
