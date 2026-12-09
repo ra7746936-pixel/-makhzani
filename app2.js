@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app2.js']='v50';
+(window.__F=window.__F||{})['app2.js']='v55';
 /* مخزني - الجزء 2 من 3 (UTF-8، جنب index.html) */
   /* ---------- مرتجعات وتعديل الفواتير ---------- */
   function findSale(id){ for(var i=0;i<sales.length;i++){ if(sales[i].id===id) return sales[i]; } var o = window.oldSales||[]; for(var j=0;j<o.length;j++){ if(o[j].id===id) return o[j]; } return null; }
@@ -339,6 +339,8 @@
     if(mode==='cloud' && db) db.doc('meta/print').set(shopCfg);
     toast('اتحفظت بيانات الفاتورة');
   }
+  /* تليفون العميل من حسابه (للفاتورة الآجل). فاضي لو مش موجود */
+  function custPhone(s){ var c = s.cust && s.cust.id ? customers.get(s.cust.id) : null; return c && c.phone ? String(c.phone) : ''; }
   function buildReceipt(s){
     var rows = s.lines.map(function(l,li){
       var nn = (li+1)+'. ';
@@ -358,7 +360,7 @@
       '<div class="rc-sec rc-info">'+
         kv('رقم الفاتورة',esc(invCode(s)))+
         kv('التاريخ',dt(s.ts))+
-        (s.cust ? kv('العميل',esc(s.cust.name)) : '')+
+        (s.cust ? kv('العميل',esc(s.cust.name))+(hasDebt(s) && custPhone(s) ? kv('تليفون العميل',esc(custPhone(s)),'rc-ph') : '') : '')+
       '</div>'+
       '<div class="rc-sec rc-items"><table><thead><tr><th class="rn">الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<div class="rc-sec rc-sum">'+
@@ -492,7 +494,7 @@
     if(dsc.amt>0){ sale.disc = dsc.amt; if(dsc.pct>0) sale.dp = dsc.pct; }
     if(cu) sale.cust = {id:cu.id,name:cu.name};
     /* بيع آجل: لو اتكتب مدفوع أقل من الإجمالي، الباقي بيتسجل دين على العميل */
-    var paidTxt = cu ? $('#paid').value.trim() : '', paidN = paidTxt==='' ? null : parseFloat(paidTxt);
+    var paidTxt = cu ? $('#paid').value.trim() : '', paidN = !cu ? null : (paidTxt==='' ? 0 : parseFloat(paidTxt));
     if(paidN!==null){
       if(!(paidN>=0) || paidN>sale.total){ toast('المدفوع لازم يكون من صفر لحد إجمالي الفاتورة ('+money(sale.total)+')',true); return; }
       if(paidN<sale.total) sale.paid = round(paidN);

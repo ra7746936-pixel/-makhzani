@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app5.js']='v50';
+(window.__F=window.__F||{})['app5.js']='v56';
 /* مخزني - الجزء 5 (UTF-8، جنب index.html): الاستيراد والفواتير والعملاء ثم بداية التشغيل */
 /* ---------- استيراد أصناف من Excel / CSV (المالك بس) ---------- */
 var impRows = null, impBusy = false;
@@ -238,6 +238,7 @@ $('#imp-go').addEventListener('click',function(){
       var x = r.items[i], old = (x.barcode && byB[x.barcode]) || byN[x.name.toLowerCase()];
       if(old){
         if(mode2==='skip'){ skipped++; continue; }
+        if(mode2==='cost'){ if(x.hasCost && x.cost!=null){ putProduct(Object.assign({},old,{cost:x.cost})); upd++; } else skipped++; continue; }
         putProduct(Object.assign({},old,{name:x.name,price:x.price,unit:x.hasUnit ? x.unit : (old.unit||''),pack:x.hasUnit&&x.unit ? 0 : (x.pack||old.pack||0),barcode:x.barcode||old.barcode||'',svc:x.hasQty ? x.svc : !!old.svc,qty:x.hasQty ? x.qty : old.qty,cost:x.hasCost ? x.cost : (old.cost==null ? null : old.cost)})); upd++;
       } else {
         var np = {id:uid(),name:x.name,price:x.price,qty:x.qty,cost:x.cost,barcode:x.barcode,pack:x.pack,unit:x.unit,svc:x.svc,sold:0,revenue:0,created:Date.now()+i};
@@ -565,7 +566,7 @@ $('#cdb-form').addEventListener('submit',function(e){
   addCEntry(c,{type:'debt',amount:round(a),note:$('#cd-note').value.trim()});
   logA('cust','دين قديم على '+c.name+': '+money(a)); $('#cdb-form').reset(); toast('اتسجل الدين'); render();
 });
-$('#cust').addEventListener('change',function(){ $('#paid-row').hidden = !$('#cust').value; if(!$('#cust').value) $('#paid').value = ''; if($('#cust').value && $('#cust-q').value){ $('#cust-q').value = ''; renderCustSel(); } });
+$('#cust').addEventListener('change',function(){ $('#paid-row').hidden = !$('#cust').value; if(!$('#cust').value) $('#paid').value = ''; else if($('#paid').value==='') $('#paid').value = '0'; if($('#cust').value && $('#cust-q').value){ $('#cust-q').value = ''; renderCustSel(); } });
 function addCustomer(name,phone,addr){
   var c = {id:uid(),name:name,phone:phone||'',created:Date.now()};
   if(addr) c.addr = String(addr).slice(0,160);
@@ -600,7 +601,7 @@ document.addEventListener('click',function(e){
     var n = window.prompt('اسم العميل:'); n = n ? n.trim() : ''; if(!n) return;
     var ph = window.prompt('التليفون (اختياري):') || '';
     var ad = isOwner() ? (window.prompt('العنوان (اختياري):') || '') : '';
-    var c = addCustomer(n,ph.trim(),ad.trim()); renderCustSel(); $('#cust').value = c.id; $('#paid-row').hidden = false; toast('اتضاف العميل: '+n);
+    var c = addCustomer(n,ph.trim(),ad.trim()); renderCustSel(); $('#cust').value = c.id; $('#paid-row').hidden = false; $('#paid').value = '0'; toast('اتضاف العميل: '+n);
   }
   else if(act==='editcust'){
     var cc = selCust ? customers.get(selCust) : null; if(!cc || !isOwner()) return;
