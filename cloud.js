@@ -1,7 +1,7 @@
-window.APP_VER = 'v56';
-(window.__F=window.__F||{})['cloud.js']='v56';
+window.APP_VER = 'v57';
+(window.__F=window.__F||{})['cloud.js']='v57';
 /* أقل نسخة مطلوبة لكل ملف (بتتغيّر بس للملف اللي اتغيّر فعلًا في التحديث) */
-window.FILE_MIN = {'fb.js':49,'app1.js':50,'app2.js':55,'app3.js':49,'app4.js':49,'app5.js':56,'app6.js':49,'qr.js':49,'cloud.js':56};
+window.FILE_MIN = {'fb.js':49,'app1.js':50,'app2.js':55,'app3.js':49,'app4.js':49,'app5.js':56,'app6.js':49,'qr.js':49,'cloud.js':57};
 /* رقم الدعم: بيتاخد من CONTACT_TEXT اللي في index.html */
 function cloudSup(){ var m = String(window.CONTACT_TEXT||'').match(/\d{8,}/); return m ? ': '+m[0] : ''; }
 /* مخزني — حساب المحل والاشتراك من السحابة (المرحلة 1).
@@ -367,8 +367,7 @@ function cloudMigrate(){
   logA('cfg','نقل بيانات الجهاز للسحابة: '+loc.products.length+' صنف و '+loc.sales.length+' فاتورة و '+loc.suppliers.length+' مورد');
   toast('اتنقلت البيانات للسحابة');
   render();
-}
-function renderCloudMigrate(){
+}function renderCloudMigrate(){
   var m = $('#cloud-migrate');
   if(!m) return;
   var loc = null;
@@ -378,6 +377,8 @@ function renderCloudMigrate(){
   }
   if(!loc){ m.hidden = true; return; }
   var empty = !(products.size || sales.length || suppliers.size);
+  /* السحابة فيها بيانات فعلًا: مفيش حاجة تتعمل، فنخبي الرسالة خالص (كانت بتظهر من غير لازمة) */
+  if(!empty){ m.hidden = true; return; }
   $('#cd-mig-txt').textContent = 'في بيانات قديمة على الجهاز ده: '+loc.products.length+' صنف و '+loc.sales.length+' فاتورة و '+loc.suppliers.length+' مورد. '+(empty ? 'تنقلها للسحابة عشان كل الأجهزة تشوفها؟' : 'السحابة فيها بيانات بالفعل، فمينفعش ننقل فوقها.');
   $('#cd-migrate').hidden = !empty;
   m.hidden = false;
@@ -461,7 +462,7 @@ window.addEventListener('fb-pend',function(){ if(typeof renderStatus==='function
 /* تشغيل بدون نت: خدمة التخزين على الجهاز (بتشتغل على https بس) */
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=56').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=57').catch(function(){}); });
     /* لما تنزل نسخة جديدة: البرنامج بيعيد تحميل نفسه لوحده لو مفيش فاتورة مفتوحة، ولو فيه بيقولك تفتحه تاني بعد الفاتورة */
     var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){
