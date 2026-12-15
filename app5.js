@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app5.js']='v56';
+(window.__F=window.__F||{})['app5.js']='v59';
 /* مخزني - الجزء 5 (UTF-8، جنب index.html): الاستيراد والفواتير والعملاء ثم بداية التشغيل */
 /* ---------- استيراد أصناف من Excel / CSV (المالك بس) ---------- */
 var impRows = null, impBusy = false;
@@ -491,7 +491,7 @@ document.addEventListener('click',function(e){
   var m = e.target.closest('[data-act="invmore"]');
   if(m){ invLimit += 50; render(); }
 });
-$('#inv-q').addEventListener('input',function(e){ invQ = e.target.value; invLimit = 50; renderInv(); });
+$('#inv-q').addEventListener('input',debounce(function(){ invQ = $('#inv-q').value; invLimit = 50; renderInv(); },140));
 
 /* ---------- العملاء ---------- */
 var selCust = null, custQ = '';
@@ -513,7 +513,7 @@ function renderCustSel(){
     (more ? '<option value="" disabled>… و'+fmt(more)+' كمان. اكتب أكتر في البحث</option>' : '');
   if(opts!==el.__o){ el.innerHTML = opts; el.__o = opts; if(cur && customers.get(cur)) el.value = cur; }
 }
-$('#cust-q').addEventListener('input',renderCustSel);
+$('#cust-q').addEventListener('input',debounce(renderCustSel,140));
 $('#cust-q').addEventListener('keydown',function(e){
   if(e.key!=='Enter') return;
   e.preventDefault();
@@ -584,7 +584,7 @@ $('#cform').addEventListener('submit',function(e){
   var c = addCustomer(name,$('#cu-phone').value.trim(),$('#cu-addr').value.trim());
   $('#cform').reset(); toast('اتضاف العميل: '+name); selCust = c.id; render();
 });
-$('#cu-q').addEventListener('input',function(e){ custQ = e.target.value; renderCust(); });
+$('#cu-q').addEventListener('input',debounce(function(){ custQ = $('#cu-q').value; renderCust(); },140));
 document.addEventListener('click',function(e){
   var b = e.target.closest('[data-act]'); if(!b) return;
   var act = b.dataset.act;

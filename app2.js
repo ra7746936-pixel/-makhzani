@@ -1,10 +1,10 @@
-(window.__F=window.__F||{})['app2.js']='v55';
+(window.__F=window.__F||{})['app2.js']='v58';
 /* مخزني - الجزء 2 من 3 (UTF-8، جنب index.html) */
   /* ---------- مرتجعات وتعديل الفواتير ---------- */
   function findSale(id){ for(var i=0;i<sales.length;i++){ if(sales[i].id===id) return sales[i]; } var o = window.oldSales||[]; for(var j=0;j<o.length;j++){ if(o[j].id===id) return o[j]; } return null; }
   function maxFor(d){ var p = products.get(d.pid); return round(d.orig + (p ? p.qty : 0)); }
   function editFee(){ var v = parseFloat($('#ie-fee').value); return v>0 ? round(v) : 0; }
-  function draftSub(){ var t = 0; draft.forEach(function(d){ t += d.qty*d.price; }); return round(t); }
+  function draftSub(){ var t = 0; draft.forEach(function(d){ t += rm(d.qty*d.price); }); return round(t); }
   /* الخصم في فاتورة بتتعدّل: لو كان نسبة بيتحسب تاني على الأصناف الجديدة، ولو مبلغ ثابت مبيعديش إجمالي الأصناف */
   function editDisc(){ var s = editSale ? findSale(editSale) : null; if(!s || !(s.disc>0)) return 0; var sb = draftSub(); return s.dp>0 ? round(sb*s.dp/100) : Math.min(s.disc,sb); }
   function draftTotal(){ return round(draftSub()-editDisc()+editFee()); }
@@ -109,7 +109,7 @@
     var upd = [];
     s.lines.forEach(function(l){
       var p = products.get(l.pid);
-      if(p) upd.push(Object.assign({},p,{qty:round(p.qty+l.qty),sold:Math.max(0,round((p.sold||0)-l.qty)),revenue:Math.max(0,round((p.revenue||0)-l.qty*l.price))}));
+      if(p) upd.push(Object.assign({},p,{qty:round(p.qty+l.qty),sold:Math.max(0,round((p.sold||0)-l.qty)),revenue:Math.max(0,round((p.revenue||0)-rm(l.qty*l.price)))}));
     });
     logA('cancel','إلغاء فاتورة '+invCode(s)+' بقيمة '+money(s.total)+': '+linesText(s.lines)+(s.by ? ' — البائع: '+s.by.name : ''),{id:s.id,total:s.total});
     applySaleChange(null,upd,s.id); custSaleSync(s,null);
@@ -352,7 +352,7 @@
         if(r>0) out += '<tr><td class="rn">'+esc(l.name)+'</td><td>'+fmt(r)+' قطعة</td><td>'+fmt(l.price)+'</td><td>'+fmt(round(r*l.price))+'</td></tr>';
         return out;
       }
-      return '<tr><td class="rn">'+nn+esc(l.name)+'</td><td>'+fmt(l.qty)+(l.u?' '+esc(l.u):'')+'</td><td>'+fmt(l.price)+'</td><td>'+fmt(round(l.qty*l.price))+'</td></tr>';
+      return '<tr><td class="rn">'+nn+esc(l.name)+'</td><td>'+esc(wtTxt(l.qty,l.u))+'</td><td>'+fmt(l.price)+'</td><td>'+fmt(rm(l.qty*l.price))+'</td></tr>';
     }).join('');
     var cnt = s.lines.length;
     var kv = function(k,v,cls){ return '<div class="rc-kv'+(cls?' '+cls:'')+'"><span>'+k+'</span><strong>'+v+'</strong></div>'; };
@@ -447,7 +447,7 @@
     sales.filter(function(s){ return period==='all' || s.ts>=t0; }).forEach(function(s){
       s.lines.forEach(function(l){
         var hasC = !(l.cost==null || !isFinite(+l.cost));
-        rows.push([dt(s.ts),invCode(s),l.name,l.qty,l.price,round(l.qty*l.price),(hasC?l.cost:''),(hasC?round((l.price-l.cost)*l.qty):''),(s.cust?s.cust.name:'')]);
+        rows.push([dt(s.ts),invCode(s),l.name,l.qty,l.price,rm(l.qty*l.price),(hasC?l.cost:''),(hasC?round((l.price-l.cost)*l.qty):''),(s.cust?s.cust.name:'')]);
       });
       if(s.fee>0) rows.push([dt(s.ts),invCode(s),'خدمة توصيل',1,s.fee,s.fee,'','',(s.cust?s.cust.name:'')]);
       if(s.disc>0) rows.push([dt(s.ts),invCode(s),'خصم'+(s.dp>0 ? ' '+s.dp+'%' : ''),1,-s.disc,-s.disc,'',-s.disc,(s.cust?s.cust.name:'')]);
@@ -480,8 +480,8 @@
       if(q>p.qty){ bad = p; return; }
       var pr = cartPrice[pid]!=null && canPrice() ? cartPrice[pid] : p.price;
       var ln = {pid:pid,name:p.name,qty:q,price:pr,cost:(p.cost==null?null:p.cost)}; if(pr!==p.price){ ln.op = p.price; chgP.push(p.name+' '+fmt(p.price)+'←'+fmt(pr)); } if(p.pack>1) ln.pack = p.pack; if(p.unit) ln.u = p.unit; lines.push(ln);
-      total += q*pr;
-      updated.push(Object.assign({},p,{qty:round(p.qty-q),sold:round((p.sold||0)+q),revenue:round((p.revenue||0)+q*pr)}));
+      total += rm(q*pr);
+      updated.push(Object.assign({},p,{qty:round(p.qty-q),sold:round((p.sold||0)+q),revenue:round((p.revenue||0)+rm(q*pr))}));
     });
     if(bad){ toast('المتاح من '+bad.name+' '+fmt(bad.qty)+' بس',true); return; }
     if(!lines.length) return;

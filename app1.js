@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app1.js']='v50';
+(window.__F=window.__F||{})['app1.js']='v59';
 /* مخزني - الجزء 1 من 3 (UTF-8، جنب index.html) */
   document.documentElement.setAttribute('dir','rtl');
   var $ = function(s){ return document.querySelector(s); };
@@ -6,6 +6,17 @@
   var fmt = function(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); };
   var money = function(n){ return fmt(n)+' ج.م'; };
   var round = function(n){ return Math.round(n*1000)/1000; };
+  /* الفلوس بالقروش (رقمين بعد العلامة): بنقرّب بيها سعر كل سطر عشان الوزن الصغير (مثلا 175 جرام) مايطلعش فرق قرش بين الفاتورة والتقارير */
+  /* بنأخر الرسم لحد ما الكاشير يوقف كتابة لحظة: مع آلاف الأصناف أو سكانر الباركود ما نعيدش رسم القايمة مع كل حرف */
+  var debounce = function(fn,ms){ var t = 0; return function(){ var a = arguments, me = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(me,a); },ms); }; };
+  var rm = function(n){ return Math.round((n+1e-9)*100)/100; };
+  /* الأصناف اللي بتتباع بالكيلو: الكمية بالكيلو، وبنعرض ونكتب بالجرام لو أقل من كيلو */
+  var isKgU = function(u){ return /^(كيلو|كجم|كيلوجرام|kg)$/i.test(String(u||'').replace(/\s/g,'')); };
+  var isKg = function(p){ return !!p && !p.svc && isKgU(p.unit); };
+  var wtTxt = function(q,u){
+    if(isKgU(u)) return q<1 ? fmt(round(q*1000))+' جرام' : fmt(q)+' كيلو';
+    return fmt(q)+(u ? ' '+u : '');
+  };
   var uid = function(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); };
   var byName = function(a,b){ return a.name.localeCompare(b.name,'ar'); };
   var LOW = 5;
@@ -36,9 +47,9 @@
     var isP = /%$/.test(t); if(isP) t = t.slice(0,-1);
     if(!/^\d*\.?\d+$|^\d+\.$/.test(t)) return {err:'اكتب الخصم أرقام بس، مثلا 50 أو 10%'};
     var v = parseFloat(t); if(!(v>=0)) return {err:'الخصم غلط'};
-    if(isP){ if(v>100) return {err:'النسبة لازم تكون من 0 لـ 100%'}; return {amt:round(sub*v/100),pct:v}; }
+    if(isP){ if(v>100) return {err:'النسبة لازم تكون من 0 لـ 100%'}; return {amt:rm(sub*v/100),pct:v}; }
     if(v>round(sub)) return {err:'الخصم ('+money(v)+') أكبر من إجمالي الأصناف ('+money(round(sub))+')'};
-    return {amt:round(v),pct:0};
+    return {amt:rm(v),pct:0};
   }
   window.parseDisc = parseDisc;
   function feeVal(){ var v = parseFloat($('#fee').value); return v>0 ? round(v) : 0; }
@@ -158,7 +169,7 @@
     persist(function(){
       if(cloud){
         /* في السحابة المخزون بيتعدّل بالنقص مش بقيمة جديدة، عشان جهازين يبيعوا مع بعض والكمية تطلع صح */
-        sale.lines.forEach(function(l){ var dd = {sold:l.qty,revenue:round(l.qty*l.price)}; dd[LOC!=='main' ? 'stk.'+LOC : 'qty'] = -l.qty; db.inc('products/'+l.pid,dd); });
+        sale.lines.forEach(function(l){ var dd = {sold:l.qty,revenue:rm(l.qty*l.price)}; dd[LOC!=='main' ? 'stk.'+LOC : 'qty'] = -l.qty; db.inc('products/'+l.pid,dd); });
         return db.doc('sales/'+sale.id).set(sale);
       }
       var ch = Promise.resolve();
@@ -307,16 +318,17 @@
     Object.keys(cartSeq).forEach(function(id){ if(!(id in cart)) delete cartSeq[id]; });
     Object.keys(cart).forEach(function(id){ if(!cartSeq[id]) cartSeq[id] = ++cartN; });
     var ids = Object.keys(cart).sort(function(a,b){ return cartSeq[b]-cartSeq[a]; }), total = 0;
-    var af = document.activeElement, typing = !!(af && af.matches && af.matches('#cart [data-qty],#cart [data-price]'));
+    var af = document.activeElement, typing = !!(af && af.matches && af.matches('#cart [data-qty],#cart [data-price],#cart [data-gram]'));
     /* لو البياع بيكتب كمية أو سعر، مبنعيدش رسم السلة (أي مزامنة بتيجي من جهاز تاني متقطعش كتابته) */
     var cartNo = {}; ids.slice().sort(function(a,b){ return cartSeq[a]-cartSeq[b]; }).forEach(function(id,i){ cartNo[id] = i+1; });
     var cartHtml = ids.length ? ids.map(function(id){
-      var p = products.get(id), q2 = cart[id], pr = cartPrice[id]!=null ? cartPrice[id] : p.price, sub = round(q2*pr); total += sub;
-      return '<li class="cline"><div class="cl-name"><span class="ln">'+cartNo[id]+'</span>'+esc(p.name)+'<small>'+(p.pack>1 && q2>=p.pack ? '<b>'+esc(qtyText(q2,p.pack))+'</b> ('+fmt(q2)+' قطعة) · ' : '')+(canPrice() ? '<label class="cl-pr">السعر <input type="number" inputmode="decimal" min="0" step="any" value="'+pr+'" data-price="'+esc(id)+'" aria-label="سعر الوحدة"></label>' : fmt(pr))+' × '+fmt(q2)+(p.unit?' '+esc(p.unit):'')+' = '+money(sub)+(pr!==p.price ? ' <em class="cl-mod">سعر معدّل (الأصلي '+fmt(p.price)+')'+(isOwner() && p.cost!=null && pr<p.cost ? ' · أقل من الجملة!' : '')+'</em>' : '')+'</small></div>'+
+      var p = products.get(id), q2 = cart[id], pr = cartPrice[id]!=null ? cartPrice[id] : p.price, sub = rm(q2*pr); total += sub;
+      return '<li class="cline"><div class="cl-name"><span class="ln">'+cartNo[id]+'</span>'+esc(p.name)+'<small>'+(p.pack>1 && q2>=p.pack ? '<b>'+esc(qtyText(q2,p.pack))+'</b> ('+fmt(q2)+' قطعة) · ' : '')+(canPrice() ? '<label class="cl-pr">السعر <input type="number" inputmode="decimal" min="0" step="any" value="'+pr+'" data-price="'+esc(id)+'" aria-label="سعر الوحدة"></label>' : fmt(pr))+' × '+esc(wtTxt(q2,p.unit))+' = '+money(sub)+(pr!==p.price ? ' <em class="cl-mod">سعر معدّل (الأصلي '+fmt(p.price)+')'+(isOwner() && p.cost!=null && pr<p.cost ? ' · أقل من الجملة!' : '')+'</em>' : '')+'</small></div>'+
         '<div class="step"><button type="button" data-act="dec" data-id="'+esc(id)+'" aria-label="نقّص">−</button>'+
         '<input type="number" inputmode="decimal" min="0" step="any" value="'+q2+'" data-qty="'+esc(id)+'" aria-label="الكمية">'+
         '<button type="button" data-act="inc" data-id="'+esc(id)+'" aria-label="زوّد">+</button></div>'+
-        '<button type="button" class="rm" data-act="rm" data-id="'+esc(id)+'" aria-label="شيل من الفاتورة">×</button></li>';
+        '<button type="button" class="rm" data-act="rm" data-id="'+esc(id)+'" aria-label="شيل من الفاتورة">×</button>'+
+        (isKg(p) ? '<label class="cl-g">الوزن بالجرام <input type="number" inputmode="numeric" min="0" step="any" value="'+round(q2*1000)+'" data-gram="'+esc(id)+'" aria-label="الوزن بالجرام"> جرام</label>' : '')+'</li>';
     }).join('') : '<li class="note">اضغط على الأصناف اللي عايز تبيعها.</li>';
     if(!typing) $('#cart').innerHTML = cartHtml;
     var dr = $('#disc-row'); if(dr) dr.hidden = !canPrice();
@@ -376,7 +388,7 @@
         invoices++;
         s.lines.forEach(function(l){
           var r = rows.get(l.pid) || {name:l.name,sold:0,rev:0};
-          r.sold += l.qty; r.rev += l.qty*l.price; rows.set(l.pid,r);
+          r.sold += l.qty; r.rev += rm(l.qty*l.price); rows.set(l.pid,r);
         });
       });
     } else {

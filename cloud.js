@@ -1,7 +1,7 @@
-window.APP_VER = 'v57';
-(window.__F=window.__F||{})['cloud.js']='v57';
+window.APP_VER = 'v60';
+(window.__F=window.__F||{})['cloud.js']='v60';
 /* أقل نسخة مطلوبة لكل ملف (بتتغيّر بس للملف اللي اتغيّر فعلًا في التحديث) */
-window.FILE_MIN = {'fb.js':49,'app1.js':50,'app2.js':55,'app3.js':49,'app4.js':49,'app5.js':56,'app6.js':49,'qr.js':49,'cloud.js':57};
+window.FILE_MIN = {'fb.js':49,'app1.js':59,'app2.js':58,'app3.js':49,'app4.js':59,'app5.js':59,'app6.js':49,'qr.js':49,'cloud.js':60};
 /* رقم الدعم: بيتاخد من CONTACT_TEXT اللي في index.html */
 function cloudSup(){ var m = String(window.CONTACT_TEXT||'').match(/\d{8,}/); return m ? ': '+m[0] : ''; }
 /* مخزني — حساب المحل والاشتراك من السحابة (المرحلة 1).
@@ -367,7 +367,8 @@ function cloudMigrate(){
   logA('cfg','نقل بيانات الجهاز للسحابة: '+loc.products.length+' صنف و '+loc.sales.length+' فاتورة و '+loc.suppliers.length+' مورد');
   toast('اتنقلت البيانات للسحابة');
   render();
-}function renderCloudMigrate(){
+}
+function renderCloudMigrate(){
   var m = $('#cloud-migrate');
   if(!m) return;
   var loc = null;
@@ -462,7 +463,7 @@ window.addEventListener('fb-pend',function(){ if(typeof renderStatus==='function
 /* تشغيل بدون نت: خدمة التخزين على الجهاز (بتشتغل على https بس) */
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=57').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=60').catch(function(){}); });
     /* لما تنزل نسخة جديدة: البرنامج بيعيد تحميل نفسه لوحده لو مفيش فاتورة مفتوحة، ولو فيه بيقولك تفتحه تاني بعد الفاتورة */
     var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){
@@ -674,7 +675,7 @@ $('#dev-list').addEventListener('click',function(e){
   function paint(){
     var l = cur()==='light'; b.textContent = l ? '☾' : '☀';
     b.title = l ? 'الوضع الغامق' : 'الوضع الفاتح';
-    var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', l ? '#EDF2FA' : '#0A1628');
+    var m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', l ? '#F2F3F1' : '#0A070D');
   }
   b.addEventListener('click',function(){
     var n = cur()==='light' ? 'dark' : 'light';

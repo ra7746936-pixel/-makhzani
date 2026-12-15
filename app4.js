@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app4.js']='v49';
+(window.__F=window.__F||{})['app4.js']='v59';
 /* مخزني - الجزء 4 من 4 (UTF-8، جنب index.html) */
   /* ---------- أحداث ---------- */
   document.addEventListener('click',function(e){
@@ -14,7 +14,10 @@
         if(!p || p.qty<=0) return;
         var cur = cart[id]||0, next = round(Math.min(cur+1,p.qty));
         if(next===cur){ toast('وصلت لآخر كمية متاحة من '+p.name,true); return; }
-        cart[id] = next; $('#q').value = ''; renderSell(); focusQ(); break;
+        cart[id] = next; $('#q').value = ''; renderSell();
+        /* صنف بالكيلو لسه متضاف: نروح على خانة الجرام عشان الكاشير يكتب الوزن علطول */
+        if(cur===0 && isKg(p)){ var gi = document.querySelector('#cart [data-gram="'+id+'"]'); if(gi){ try{ gi.focus(); }catch(x){} break; } }
+        focusQ(); break;
       }
       case 'addc': {
         if(!p || !(p.pack>1)) return;
@@ -24,12 +27,12 @@
       }
       case 'inc': {
         if(!p) return;
-        var c2 = cart[id]||0, n2 = round(Math.min(c2+1,p.qty));
+        var c2 = cart[id]||0, n2 = round(Math.min(c2+(isKg(p) ? 0.25 : 1),p.qty));
         if(n2===c2){ toast('وصلت لآخر كمية متاحة من '+p.name,true); return; }
         cart[id] = n2; renderSell(); break;
       }
       case 'dec': {
-        var c3 = round((cart[id]||0)-1);
+        var c3 = round((cart[id]||0)-(isKg(p) ? 0.25 : 1));
         if(c3>0) cart[id]=c3; else delete cart[id];
         renderSell(); break;
       }
@@ -168,8 +171,8 @@
   });
 
   $('#checkout').addEventListener('click',confirmSale);
-  $('#q').addEventListener('input',renderSell);
-  $('#s-q').addEventListener('input',function(){ stockLimit = 50; renderStock(); });
+  $('#q').addEventListener('input',debounce(renderSell,140));
+  $('#s-q').addEventListener('input',debounce(function(){ stockLimit = 50; renderStock(); },140));
   $('#q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); scanEnter(); } });
   document.addEventListener('keydown',function(e){
     if(view!=='sell' || locked || !sess || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length!==1) return;
@@ -182,14 +185,14 @@
 
   /* الكمية والسعر في الفاتورة: الضغطة بتحدد الرقم كله (تكتب فوقه علطول)، وEnter بيثبّت ويرجّعك للبحث */
   var selNext = null;
-  $('#cart').addEventListener('focusin',function(e){ var t = e.target; if(t && t.matches && t.matches('[data-qty],[data-price]')){ selNext = t; try{ t.select(); }catch(x){} } });
+  $('#cart').addEventListener('focusin',function(e){ var t = e.target; if(t && t.matches && t.matches('[data-qty],[data-price],[data-gram]')){ selNext = t; try{ t.select(); }catch(x){} } });
   /* الماوس بيشيل التحديد بعد الفوكس، فبنحدد تاني أول ضغطة بعد الفوكس */
   $('#cart').addEventListener('click',function(e){ var t = e.target; if(t && t===selNext){ selNext = null; try{ t.select(); }catch(x){} } });
   /* بعض المتصفحات (خصوصا القديمة) بتشيل التحديد لما الماوس/اللمس يخلص بعد الفوكس. بنمنع ده عشان الرقم يفضل متحدد وأول حرف تكتبه يكتب فوقه */
-  var selUp = function(e){ var t = e.target; if(t && t===selNext && t.matches && t.matches('[data-qty],[data-price]')){ e.preventDefault(); try{ t.select(); }catch(x){} } };
+  var selUp = function(e){ var t = e.target; if(t && t===selNext && t.matches && t.matches('[data-qty],[data-price],[data-gram]')){ e.preventDefault(); try{ t.select(); }catch(x){} } };
   $('#cart').addEventListener('mouseup',selUp); $('#cart').addEventListener('touchend',selUp);
   $('#cart').addEventListener('keydown',function(e){
-    var t = e.target; if(e.key!=='Enter' || !t || !t.matches || !t.matches('[data-qty],[data-price]')) return;
+    var t = e.target; if(e.key!=='Enter' || !t || !t.matches || !t.matches('[data-qty],[data-price],[data-gram]')) return;
     e.preventDefault(); t.blur(); focusQ();
   });
   $('#cart').addEventListener('change',function(e){
@@ -202,6 +205,15 @@
       else if(round(pv)===pp.price) delete cartPrice[pid];
       else if((pv>=pp.price*5 || pv<=pp.price/5) && !window.confirm('السعر الأصلي '+fmt(pp.price)+' وانت كتبت '+fmt(round(pv))+'. الفرق كبير، ممكن يكون خطأ في الكتابة. تكمل بالسعر الجديد؟')){ delete cartPrice[pid]; }
       else cartPrice[pid] = round(pv);
+      renderSell(); return;
+    }
+    var gin = e.target.closest('[data-gram]');
+    if(gin){
+      var gid = gin.dataset.gram, gp = products.get(gid), gv = parseFloat(gin.value);
+      if(!gp) return;
+      if(!(gv>0)){ delete cart[gid]; }
+      else if(gv/1000>gp.qty){ cart[gid] = gp.qty; toast('المتاح من '+gp.name+' '+wtTxt(gp.qty,gp.unit)+' بس',true); }
+      else cart[gid] = round(gv/1000);
       renderSell(); return;
     }
     var inp = e.target.closest('[data-qty]');
@@ -584,7 +596,7 @@
     var rev = 0, profit = 0;
     sales.slice().sort(function(a,b){ return (a.no||0)-(b.no||0) || a.ts-b.ts; }).forEach(function(s){
       s.lines.forEach(function(l){
-        var hasC = !(l.cost==null || !isFinite(+l.cost)), tot = round(l.qty*l.price);
+        var hasC = !(l.cost==null || !isFinite(+l.cost)), tot = rm(l.qty*l.price);
         rev += tot; if(hasC) profit += (l.price-l.cost)*l.qty;
         inv.push([invCode(s),dt(s.ts),s.by ? s.by.name : '',l.name,l.qty,l.price,tot,hasC ? l.cost : '',hasC ? round((l.price-l.cost)*l.qty) : '',s.cust ? s.cust.name : '']);
       });

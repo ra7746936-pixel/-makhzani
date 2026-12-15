@@ -4,13 +4,13 @@
 
 /* Layout: ثلاث شاشات (بيع / مخزن / تقرير). البيع: قايمة أصناف جنب الفاتورة، وعلى الموبايل الفاتورة فوق. */
 :root{
-  --bg:#EDF2FA;
+  --bg:#F2F3F1;
   --surface:#FFFFFF;
-  --surface2:#E0EAF6;
-  --ink:#0F1E33;
-  --muted:#52647E;
-  --line:#C9D7EA;
-  --accent:#1565C0;
+  --surface2:#E5E8E4;
+  --ink:#0A070D;
+  --muted:#5A5560;
+  --line:#D3D6D0;
+  --accent:#0B8F4D;
   --accent-ink:#FFFFFF;
   --ok-bg:#D6EFE5; --ok-ink:#0A5240;
   --warn-bg:#FDE6CF; --warn-ink:#8A4208;
@@ -20,17 +20,17 @@
 }
 /* الكحلي هو الأساسي على أي جهاز (زي الشعار). الفاتح بس لو data-theme="light" */
 :root:not([data-theme="light"]){
-    --bg:#0A1628; --surface:#112038; --surface2:#182B4A; --ink:#E8F1FB; --muted:#93A8C4; --line:#223A5E;
-    --accent:#3AAEF5; --accent-ink:#04182B;
-    --ok-bg:#12372D; --ok-ink:#8FE0C4;
+    --bg:#0A070D; --surface:#16121B; --surface2:#211B28; --ink:#FFFFFF; --muted:#A8A2B0; --line:#332C3C;
+    --accent:#2EE27A; --accent-ink:#04140A;
+    --ok-bg:#0F3322; --ok-ink:#8FF0B8;
     --warn-bg:#3A230F; --warn-ink:#FFB474;
     --bad-bg:#42201B; --bad-ink:#F5A89D;
     color-scheme:dark;
   }
 :root[data-theme="dark"]{
-  --bg:#0A1628; --surface:#112038; --surface2:#182B4A; --ink:#E8F1FB; --muted:#93A8C4; --line:#223A5E;
-  --accent:#3AAEF5; --accent-ink:#04182B;
-  --ok-bg:#12372D; --ok-ink:#8FE0C4;
+  --bg:#0A070D; --surface:#16121B; --surface2:#211B28; --ink:#FFFFFF; --muted:#A8A2B0; --line:#332C3C;
+  --accent:#2EE27A; --accent-ink:#04140A;
+  --ok-bg:#0F3322; --ok-ink:#8FF0B8;
   --warn-bg:#3A230F; --warn-ink:#FFB474;
   --bad-bg:#42201B; --bad-ink:#F5A89D;
   color-scheme:dark;
@@ -95,6 +95,8 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .step{display:flex;align-items:center;gap:4px}
 .step button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;font-size:18px;line-height:1}
 .step input{width:58px;min-height:36px;padding:4px;text-align:center}
+.cl-g{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cl-g input{width:90px;min-height:36px;padding:4px;text-align:center}
 .rm{width:32px;height:32px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:20px;border-radius:8px}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px;font-size:15px}
 .total strong{font-family:var(--font-display);font-size:26px}
