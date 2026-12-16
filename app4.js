@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app4.js']='v59';
+(window.__F=window.__F||{})['app4.js']='v64';
 /* مخزني - الجزء 4 من 4 (UTF-8، جنب index.html) */
   /* ---------- أحداث ---------- */
   document.addEventListener('click',function(e){
@@ -454,7 +454,7 @@
     commit([Object.assign({},p,{qty:round(p.qty-qty)})],Object.assign({},s,{entries:[entry].concat(s.entries||[])}));
     $('#rt-form').reset();
     updateRtTotal(); renderSup();
-    toast('اتسجّل المرتجع. اتخصم '+money(entry.total)+' من حسابك');
+    fxOk(); toast('اتسجّل المرتجع. اتخصم '+money(entry.total)+' من حسابك');
   });
 
   $('#pay-form').addEventListener('submit',function(e){

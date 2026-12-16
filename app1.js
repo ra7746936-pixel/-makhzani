@@ -1,5 +1,77 @@
-(window.__F=window.__F||{})['app1.js']='v59';
+(window.__F=window.__F||{})['app1.js']='v64';
 /* مخزني - الجزء 1 من 3 (UTF-8، جنب index.html) */
+
+/* تأثير الدخول: الباسورد غلط = الخط يتميّل ويحمرّ والحقل يهتز، صح = الخط يستقيم ويخضرّ ويطلع علامة صح */
+
+/* كلام بيتكتب حرف حرف (للعناوين والرسايل في شاشات الدخول). النص بيتحط كامل فورًا لو الحركة مقفولة أو الشاشة مش ظاهرة */
+function typeText(el,txt){
+  if(!el) return;
+  txt = String(txt==null ? '' : txt);
+  if(el._tw){ clearInterval(el._tw); el._tw = 0; }
+  el.classList.remove('fx-caret');
+  var red = false; try{ red = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(red || txt.length<2 || txt.length>140){ el.textContent = txt; return; }
+  el.textContent = '';
+  var i = 0, step = Math.max(1,Math.ceil(txt.length/28));
+  el.classList.add('fx-caret');
+  el._tw = setInterval(function(){
+    i = Math.min(txt.length,i+step); el.textContent = txt.slice(0,i);
+    if(i>=txt.length){ clearInterval(el._tw); el._tw = 0; setTimeout(function(){ el.classList.remove('fx-caret'); },900); }
+  },32);
+}
+
+/* علامة صح خضرا بتطلع لحظة عند نجاح عملية مهمة (البيع مثلا). مش بتلمس أي رقم ولا بتمنع اللمس */
+function fxOk(){
+  try{
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var d = document.createElement('div'); d.className = 'fx-burst'; d.setAttribute('aria-hidden','true');
+    d.innerHTML = '<span><i></i>&#10003;</span>';
+    document.body.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1100);
+  }catch(e){}
+}
+/* الأرقام المهمة بتنبض لحظة لما تتغيّر (القيمة نفسها بتتغير فورًا زي ما هي) */
+function fxWatch(sel){
+  try{
+    var el = document.querySelector(sel); if(!el || !window.MutationObserver) return;
+    var last = el.textContent, t = 0;
+    new MutationObserver(function(){
+      var now = el.textContent; if(now===last) return; last = now;
+      el.classList.remove('fx-bump'); void el.offsetWidth; el.classList.add('fx-bump');
+      clearTimeout(t); t = setTimeout(function(){ el.classList.remove('fx-bump'); },500);
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+  }catch(e){}
+}
+var loginFx = (function(){
+  function reduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+  function wire(inp){
+    var w = inp.nextElementSibling;
+    if(!w || !w.classList.contains('fx-wire')){
+      w = document.createElement('div'); w.className = 'fx-wire';
+      inp.parentNode.insertBefore(w,inp.nextSibling);
+      inp.addEventListener('input',function(){ w.className = 'fx-wire'; inp.classList.remove('fx-shake'); });
+    }
+    return w;
+  }
+  function label(btn){ if(btn._fx0==null) btn._fx0 = btn.textContent; }
+  function restore(btn){ if(btn._fx0!=null){ btn.textContent = btn._fx0; btn._fx0 = null; } btn.classList.remove('fx-busy','fx-done'); btn.disabled = false; }
+  return {
+    busy: function(btn){ label(btn); btn.disabled = true; btn.classList.add('fx-busy'); btn.innerHTML = '<span class="fx-spin"></span> بيدخل…'; },
+    bad: function(inp,btn){
+      if(btn) restore(btn);
+      var w = wire(inp); w.className = 'fx-wire bad';
+      inp.classList.remove('fx-shake'); void inp.offsetWidth; inp.classList.add('fx-shake');
+    },
+    stop: function(btn){ if(btn) restore(btn); },
+    ok: function(inp,btn){
+      return new Promise(function(res){
+        var w = wire(inp); w.className = 'fx-wire good';
+        label(btn); btn.disabled = true; btn.classList.remove('fx-busy'); btn.classList.add('fx-done'); btn.innerHTML = '<span class="fx-check">&#10003;</span> تم';
+        setTimeout(function(){ w.className = 'fx-wire'; restore(btn); res(); }, reduced() ? 0 : 650);
+      });
+    }
+  };
+})();
   document.documentElement.setAttribute('dir','rtl');
   var $ = function(s){ return document.querySelector(s); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };

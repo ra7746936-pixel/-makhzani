@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app2.js']='v58';
+(window.__F=window.__F||{})['app2.js']='v64';
 /* مخزني - الجزء 2 من 3 (UTF-8، جنب index.html) */
   /* ---------- مرتجعات وتعديل الفواتير ---------- */
   function findSale(id){ for(var i=0;i<sales.length;i++){ if(sales[i].id===id) return sales[i]; } var o = window.oldSales||[]; for(var j=0;j<o.length;j++){ if(o[j].id===id) return o[j]; } return null; }
@@ -118,6 +118,19 @@
     toast('اتلغت الفاتورة. ترجّع للعميل '+money(t));
   }
 
+  /* فلتر الحساب في العملاء والموردين: ليا عندهم / ليهم عندي / متسوّي. m موجب = ليّا فلوس عنده، سالب = عليّا له */
+  var custF = 'all', supF = 'all';
+  var FLT = [['all','الكل'],['me','ليا عندهم'],['them','ليهم عندي'],['zero','متسوّي']];
+  function fltSide(m){ return m>0 ? 'me' : (m<0 ? 'them' : 'zero'); }
+  function fltBar(cur,rows){
+    var cnt = {all:rows.length,me:0,them:0,zero:0}, sm = 0, st = 0;
+    rows.forEach(function(r){ cnt[r.side]++; if(r.m>0) sm += r.m; else if(r.m<0) st += -r.m; });
+    var h = FLT.map(function(f){ return '<button type="button" class="flt-b'+(cur===f[0]?' on':'')+'" data-flt="'+f[0]+'" aria-pressed="'+(cur===f[0])+'">'+f[1]+' <b>'+cnt[f[0]]+'</b></button>'; }).join('');
+    var sums = [];
+    if((cur==='all' || cur==='me') && sm>0) sums.push('ليك عندهم: '+money(round(sm)));
+    if((cur==='all' || cur==='them') && st>0) sums.push('عليك ليهم: '+money(round(st)));
+    return h+(sums.length ? '<span class="flt-sum">'+sums.join(' · ')+'</span>' : '');
+  }
   /* ---------- الموردين ---------- */
   function supStats(s){
     var bought = 0, paid = 0, ret = 0;
@@ -150,14 +163,19 @@
     $('#sup-detail').hidden = !s;
 
     var sq = (($('#su-q')||{}).value||'').trim().toLowerCase();
-    var list = Array.from(suppliers.values()).filter(function(x){ return !sq || x.name.toLowerCase().indexOf(sq)>=0 || (x.phone||'').indexOf(sq)>=0 || (x.addr||'').toLowerCase().indexOf(sq)>=0; }).sort(byName);
-    $('#suplist').innerHTML = list.length ? list.map(function(x){
-      var ln = linkedNet('sup',x), b = balLabel(ln===null ? supStats(x).bal : ln);
+    var rows = Array.from(suppliers.values()).sort(byName).map(function(x){
+      var ln = linkedNet('sup',x), bal = ln===null ? supStats(x).bal : ln, m = round(-bal);
+      return {x:x,ln:ln,bal:bal,m:m,side:fltSide(m)};
+    });
+    $('#su-flt').innerHTML = fltBar(supF,rows);
+    var list = rows.filter(function(r){ var x = r.x; return (supF==='all' || r.side===supF) && (!sq || x.name.toLowerCase().indexOf(sq)>=0 || (x.phone||'').indexOf(sq)>=0 || (x.addr||'').toLowerCase().indexOf(sq)>=0); });
+    $('#suplist').innerHTML = list.length ? list.map(function(r){
+      var x = r.x, ln = r.ln, b = balLabel(r.bal);
       if(ln!==null) b = ['صافي: '+b[0],b[1]];
       return '<li class="item"><button type="button" class="sup-row" data-act="opensup" data-id="'+esc(x.id)+'">'+
         '<span class="sup-main"><strong>'+esc(x.name)+'</strong>'+(x.phone?'<span class="pmeta">'+esc(x.phone)+'</span>':'')+(x.custId && customers.get(x.custId) ? '<span class="pmeta">نفسه عميل كمان</span>' : '')+'</span>'+
         '<span class="pill '+b[1]+'">'+b[0]+'</span></button></li>';
-    }).join('') : '<li class="note">'+(sq ? 'مفيش مورد بالاسم ده.' : 'لسه ماسجلتش موردين. ضيف أول مورد من فوق.')+'</li>';
+    }).join('') : '<li class="note">'+(sq ? 'مفيش مورد بالاسم ده.' : supF!=='all' ? 'مفيش موردين في الفلتر ده.' : 'لسه ماسجلتش موردين. ضيف أول مورد من فوق.')+'</li>';
     if(!s) return;
 
     var st = supStats(s), b = balLabel(st.bal), lnS = linkedNet('sup',s);
@@ -516,7 +534,7 @@
         lastSaleId = sale.id;
         recordSale(sale,updated); creditEntry(sale);
         if(chgP.length) logA('price','غيّر سعر وقت البيع (فاتورة '+invCode(sale)+'): '+chgP.join('، '),{id:sale.id});
-        toast('تم البيع: '+money(total)+(sale.paid!=null ? ' · على العميل '+money(round(sale.total-sale.paid)) : ''));
+        fxOk(); toast('تم البيع: '+money(total)+(sale.paid!=null ? ' · على العميل '+money(round(sale.total-sale.paid)) : ''));
         focusQ();
       };
       /* من غير نت: الفاتورة بتتحفظ برقم مؤقت وبتاخد رقمها الحقيقي أول ما النت يرجع (عشان مفيش رقمين يتكرروا) */
@@ -527,7 +545,7 @@
     lastSaleId = sale.id;
     recordSale(sale,updated); creditEntry(sale);
     if(chgP.length) logA('price','غيّر سعر وقت البيع (فاتورة '+invCode(sale)+'): '+chgP.join('، '),{id:sale.id});
-    toast('تم البيع: '+money(total)+(sale.paid!=null ? ' · على العميل '+money(round(sale.total-sale.paid)) : ''));
+    fxOk(); toast('تم البيع: '+money(total)+(sale.paid!=null ? ' · على العميل '+money(round(sale.total-sale.paid)) : ''));
     focusQ();
   }
   /* دين الفاتورة الآجل بيتسجل في حساب العميل */

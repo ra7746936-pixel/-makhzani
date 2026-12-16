@@ -8,8 +8,7 @@
 <meta name="theme-color" content="#0A070D">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<script>(function(){try{var t=localStorage.getItem("makhzani-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=64">
 <script>
 /* ===== إعدادات الترخيص: للنسخة اللي بتبعتها للعملاء بس ===== */
 var LICENSE_PUBLIC_KEY = '';
@@ -33,10 +32,12 @@ setTimeout(function(){
 </script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><picture><source srcset="logo-lg.webp?v=64" type="image/webp"><img src="logo-lg.png?v=64" alt="" width="132" height="132"></picture><b id="sp-t">مخزني</b><div class="sp-bar"><i></i></div></div>
+<script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("mk-sp")){s.parentNode.removeChild(s);return;}sessionStorage.setItem("mk-sp","1");}catch(e){}setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);},1300);})();</script>
 <div class="wrap" id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">
-      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=60" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=60" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
+      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=64" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=64" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
       <div class="brand-r"><button id="theme-btn" class="btn ghost sm theme-btn" type="button" aria-label="تبديل بين الوضع الفاتح والغامق" title="فاتح / غامق">☀</button><span id="who" class="chip who"></span><button id="lock-now" class="btn ghost sm" type="button" data-act="logout" hidden>قفل</button><span id="sync" class="chip">بيحمّل…</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="الشاشات">
@@ -200,7 +201,7 @@ setTimeout(function(){
             <div class="wide"><label for="imp-kg">الأصناف اللي وحدتها «جرام»: سعر الجملة بتاعها لكل…</label>
               <select id="imp-kg"><option value="1000">كيلو (يتقسم على 1000 عشان يبقى لكل جرام)</option><option value="1">جرام (زي ما هو في الملف)</option></select></div>
             <div class="wide"><label for="imp-dup">لو الصنف موجود قبل كده (نفس الباركود أو الاسم)</label>
-              <select id="imp-dup"><option value="skip">سيبه زي ما هو</option><option value="upd">حدّث بياناته من الملف (السعر والاسم والباقي)</option><option value="cost">حدّث سعر الجملة بس (سعر البيع بتاعك يفضل زي ما هو)</option></select></div>
+              <select id="imp-dup"><option value="skip">سيبه زي ما هو</option><option value="upd">حدّث بياناته من الملف</option><option value="cost">حدّث سعر الجملة بس (سعر البيع بتاعك يفضل زي ما هو)</option></select></div>
           </div>
           <p class="hint" id="imp-prev"></p>
           <div class="row-actions">
@@ -270,6 +271,7 @@ setTimeout(function(){
         <div class="panel">
           <h2>الموردين</h2>
           <input id="su-q" type="search" placeholder="ابحث بالاسم أو التليفون أو العنوان" autocomplete="off">
+          <div class="flt" id="su-flt" role="group" aria-label="فلتر الحساب"></div>
           <ul id="suplist" class="slist"></ul>
         </div>
       </div>
@@ -433,6 +435,7 @@ setTimeout(function(){
         <div class="panel">
           <h2>العملاء</h2>
           <input id="cu-q" type="search" placeholder="ابحث بالاسم أو التليفون أو العنوان" autocomplete="off">
+          <div class="flt" id="cu-flt" role="group" aria-label="فلتر الحساب"></div>
           <ul id="custlist" class="slist"></ul>
         </div>
       </div>
@@ -684,9 +687,10 @@ setTimeout(function(){
 
 <div id="cloud" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=60" type="image/webp"><img class="login-logo" src="logo-lg.png?v=60" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=64" type="image/webp"><img class="login-logo" src="logo-lg.png?v=64" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="cd-title">بيتصل…</h2>
+    <div class="fx-load" id="cd-load" hidden><i></i></div>
     <p class="hint" id="cd-msg"></p>
     <div id="cd-form" hidden>
       <label for="cd-email">إيميل المحل</label>
@@ -705,7 +709,7 @@ setTimeout(function(){
 
 <div id="lock" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=60" type="image/webp"><img class="login-logo" src="logo-lg.png?v=60" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=64" type="image/webp"><img class="login-logo" src="logo-lg.png?v=64" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="lock-title">التطبيق محتاج تفعيل</h2>
     <p class="hint" id="lock-msg"></p>
@@ -729,9 +733,10 @@ setTimeout(function(){
 
 <div id="auth" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=60" type="image/webp"><img class="login-logo" src="logo-lg.png?v=60" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=64" type="image/webp"><img class="login-logo" src="logo-lg.png?v=64" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="au-title">تسجيل الدخول</h2>
+    <div class="fx-load" id="au-load" hidden><i></i></div>
     <p class="hint" id="au-msg"></p>
     <div id="au-user-wrap"><label for="au-user">الحساب</label><select id="au-user"></select></div>
     <div id="au-pin-wrap"><label for="au-pin" id="au-pin-l">PIN</label><input id="au-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
@@ -767,14 +772,14 @@ setTimeout(function(){
   </div>
 </div>
 
-<script src="fb.js?v=60" charset="utf-8"></script>
-<script src="app1.js?v=60" charset="utf-8"></script>
-<script src="app2.js?v=60" charset="utf-8"></script>
-<script src="app3.js?v=60" charset="utf-8"></script>
-<script src="cloud.js?v=60" charset="utf-8"></script>
-<script src="app4.js?v=60" charset="utf-8"></script>
-<script src="qr.js?v=60" charset="utf-8"></script>
-<script src="app6.js?v=60" charset="utf-8"></script>
-<script src="app5.js?v=60" charset="utf-8"></script>
+<script src="fb.js?v=64" charset="utf-8"></script>
+<script src="app1.js?v=64" charset="utf-8"></script>
+<script src="app2.js?v=64" charset="utf-8"></script>
+<script src="app3.js?v=64" charset="utf-8"></script>
+<script src="cloud.js?v=64" charset="utf-8"></script>
+<script src="app4.js?v=64" charset="utf-8"></script>
+<script src="qr.js?v=64" charset="utf-8"></script>
+<script src="app6.js?v=64" charset="utf-8"></script>
+<script src="app5.js?v=64" charset="utf-8"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-window.APP_VER = 'v60';
-(window.__F=window.__F||{})['cloud.js']='v60';
+window.APP_VER = 'v64';
+(window.__F=window.__F||{})['cloud.js']='v64';
 /* أقل نسخة مطلوبة لكل ملف (بتتغيّر بس للملف اللي اتغيّر فعلًا في التحديث) */
-window.FILE_MIN = {'fb.js':49,'app1.js':59,'app2.js':58,'app3.js':49,'app4.js':59,'app5.js':59,'app6.js':49,'qr.js':49,'cloud.js':60};
+window.FILE_MIN = {'fb.js':49,'app1.js':64,'app2.js':64,'app3.js':62,'app4.js':64,'app5.js':64,'app6.js':49,'qr.js':49,'cloud.js':64};
 /* رقم الدعم: بيتاخد من CONTACT_TEXT اللي في index.html */
 function cloudSup(){ var m = String(window.CONTACT_TEXT||'').match(/\d{8,}/); return m ? ': '+m[0] : ''; }
 /* مخزني — حساب المحل والاشتراك من السحابة (المرحلة 1).
@@ -24,8 +24,9 @@ function cloudShow(st,title,msg){
   document.documentElement.className = (document.documentElement.className.replace(/\blocked\b/g,'')+' locked').replace(/\s+/g,' ');
   $('#lock').hidden = true; $('#auth').hidden = true; setAuthClass(false);
   $('#cloud').hidden = false;
-  $('#cd-title').textContent = title;
-  $('#cd-msg').textContent = msg || '';
+  typeText($('#cd-title'),title);
+  typeText($('#cd-msg'),msg || '');
+  $('#cd-load').hidden = st!=='wait';
   $('#cd-form').hidden = st!=='login';
   $('#cd-retry').hidden = !(st==='blocked' || st==='offline');
   $('#cd-out').hidden = st!=='blocked';
@@ -416,13 +417,13 @@ $('#cd-go').addEventListener('click',function(){
   var tries = [pw], t1 = pw.trim(), t2 = cloudDigits(t1);
   if(t1!==pw) tries.push(t1);
   if(t2!==t1 && tries.indexOf(t2)<0) tries.push(t2);
-  btn.disabled = true;
+  loginFx.busy(btn);
   (function go(i){
-    FB.signIn(em,tries[i]).then(function(){ btn.disabled = false; try{ localStorage.setItem(DEVIN_KEY,String(Date.now())); }catch(x){} },function(e){
+    FB.signIn(em,tries[i]).then(function(){ try{ localStorage.setItem(DEVIN_KEY,String(Date.now())); }catch(x){} loginFx.ok($('#cd-pass'),btn); },function(e){
       var c = (e && e.code) || '';
       if(i+1<tries.length && (c==='auth/invalid-credential' || c==='auth/wrong-password')){ go(i+1); return; }
-      btn.disabled = false;
       var m = cloudErrMsg(e);
+      if(c==='auth/invalid-credential' || c==='auth/wrong-password') loginFx.bad($('#cd-pass'),btn); else loginFx.stop(btn);
       if(c==='auth/invalid-credential' || c==='auth/wrong-password' || c==='auth/user-not-found' || c==='auth/invalid-email'){
         m += ' (دخلت بـ: '+em+')';
         if(bare && em.replace('@makhzani.app','').indexOf('.')<0) m += ' · اسم دخول الكاشير لازم يكون بالشكل ده: اسم.كود (زي ali.ab12). اسأل المالك.';
@@ -463,7 +464,7 @@ window.addEventListener('fb-pend',function(){ if(typeof renderStatus==='function
 /* تشغيل بدون نت: خدمة التخزين على الجهاز (بتشتغل على https بس) */
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=60').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=64').catch(function(){}); });
     /* لما تنزل نسخة جديدة: البرنامج بيعيد تحميل نفسه لوحده لو مفيش فاتورة مفتوحة، ولو فيه بيقولك تفتحه تاني بعد الفاتورة */
     var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){

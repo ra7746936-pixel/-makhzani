@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app3.js']='v49';
+(window.__F=window.__F||{})['app3.js']='v62';
 /* مخزني - الجزء 3 من 4: الأمان والصلاحيات وسجل العمليات (UTF-8، جنب index.html) */
   var SEC_KEY = 'makhzani-sec', AUD_KEY = 'makhzani-audit', FAIL_KEY = 'makhzani-fail';
   var sec = null, aud = [], audBase = '', audBaseN = 0, sess = null, lastAct = Date.now();
@@ -174,39 +174,39 @@
   function showAuthLoading(){
     $('#auth').hidden = false; setAuthClass(true);
     ['au-user-wrap','au-pin-wrap','au-pin2-wrap','au-phone-wrap','au-code-wrap','au-forgot','au-back','au-go'].forEach(function(id){ var e = $('#'+id); if(e) e.hidden = true; });
-    $('#au-title').textContent = 'بيحمّل بيانات المحل…';
-    $('#au-msg').textContent = 'ثواني ويظهرلك تسجيل الدخول. لو التحميل طوّل، اتأكد من النت.';
+    typeText($('#au-title'),'بيحمّل بيانات المحل…'); $('#au-load').hidden = false;
+    typeText($('#au-msg'),'ثواني ويظهرلك تسجيل الدخول. لو التحميل طوّل، اتأكد من النت.');
     $('#au-err').textContent = '';
   }
   function showAuth(m){
     auMode = m || ((sec && sec.owner) ? 'login' : 'setup');
     $('#auth').hidden = false; setAuthClass(true);
     ['au-user-wrap','au-pin-wrap','au-pin2-wrap','au-phone-wrap','au-code-wrap','au-forgot','au-back'].forEach(function(id){ $('#'+id).hidden = true; });
-    $('#au-go').hidden = false;
+    $('#au-go').hidden = false; $('#au-load').hidden = true;
     $('#au-err').textContent = ''; $('#au-pin').value = ''; $('#au-pin2').value = '';
     $('#au-pin-l').textContent = 'PIN';
     if(auMode==='setup'){
-      $('#au-title').textContent = 'إعداد حماية المحل';
-      $('#au-msg').textContent = 'اعمل PIN للمالك (من 4 لـ 8 أرقام). هو اللي بيفتح الأرباح والتقارير والإعدادات. متقولوش للكاشير.';
+      typeText($('#au-title'),'إعداد حماية المحل');
+      typeText($('#au-msg'),'اعمل PIN للمالك (من 4 لـ 8 أرقام). هو اللي بيفتح الأرباح والتقارير والإعدادات. متقولوش للكاشير.');
       $('#au-pin-wrap').hidden = false; $('#au-pin2-wrap').hidden = false; $('#au-phone-wrap').hidden = false;
       $('#au-go').textContent = 'احفظ وادخل';
     } else if(auMode==='recover'){
-      $('#au-title').textContent = 'استرجاع PIN المالك';
+      typeText($('#au-title'),'استرجاع PIN المالك');
       var cl = !!window.CLOUD_ON;
-      $('#au-msg').textContent = cl ? 'اكتب باسورد حساب المحل (اللي بتدخل بيه على الإنترنت) عشان نفك PIN المالك. محتاج نت.' : (LICENSE_KEY_JWK ? 'ابعت رقم جهازك للمسؤول واطلب كود فك PIN، وبعدين الصقه هنا.' : 'النسخة دي مش متفعّل فيها استرجاع الـ PIN.');
+      typeText($('#au-msg'),cl ? 'اكتب باسورد حساب المحل (اللي بتدخل بيه على الإنترنت) عشان نفك PIN المالك. محتاج نت.' : (LICENSE_KEY_JWK ? 'ابعت رقم جهازك للمسؤول واطلب كود فك PIN، وبعدين الصقه هنا.' : 'النسخة دي مش متفعّل فيها استرجاع الـ PIN.'));
       $('#au-dev').value = getDeviceId();
       $('#au-lic-fields').hidden = cl; $('#au-cloud-fields').hidden = !cl; $('#au-cpw').value = '';
       $('#au-code-wrap').hidden = false; $('#au-back').hidden = false;
       $('#au-go').textContent = 'تحقق من الكود';
     } else if(auMode==='recover2'){
-      $('#au-title').textContent = 'PIN جديد للمالك';
-      $('#au-msg').textContent = 'الكود اتقبل. اكتب PIN جديد.';
+      typeText($('#au-title'),'PIN جديد للمالك');
+      typeText($('#au-msg'),'الكود اتقبل. اكتب PIN جديد.');
       $('#au-pin-l').textContent = 'PIN جديد';
       $('#au-pin-wrap').hidden = false; $('#au-pin2-wrap').hidden = false;
       $('#au-go').textContent = 'احفظ وادخل';
     } else {
-      $('#au-title').textContent = 'تسجيل الدخول';
-      $('#au-msg').textContent = 'اختار حسابك واكتب الـ PIN.';
+      typeText($('#au-title'),'تسجيل الدخول');
+      typeText($('#au-msg'),'اختار حسابك واكتب الـ PIN.');
       var opts = '<option value="owner">المالك</option>'+(window.CLOUD_ON ? [] : sec.users).map(function(u){ return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>'; }).join('');
       $('#au-user').innerHTML = opts;
       try{ var lu = localStorage.getItem('makhzani-lastuser'); if(lu){ $('#au-user').value = lu; if($('#au-user').value!==lu) $('#au-user').value = 'owner'; } }catch(e){}
@@ -245,7 +245,7 @@
     if(auMode==='recover' && window.CLOUD_ON){
       var cpw = $('#au-cpw').value;
       if(!cpw){ err.textContent = 'اكتب باسورد حساب المحل'; return; }
-      cloudReauth(cpw).then(function(){ pendingReset = null; showAuth('recover2'); },function(e){ err.textContent = cloudErrMsg(e); });
+      cloudReauth(cpw).then(function(){ pendingReset = null; showAuth('recover2'); },function(e){ err.textContent = cloudErrMsg(e); loginFx.bad($('#au-cpw')); });
       return;
     }
     if(auMode==='recover'){
@@ -277,13 +277,14 @@
         var l = lockLeft();
         err.textContent = l>0 ? 'PIN غلط كتير. استنى '+l+' ثانية' : 'PIN غلط';
         $('#au-pin').value = '';
+        loginFx.bad($('#au-pin'));
         return;
       }
       noteOk();
       try{ localStorage.setItem('makhzani-lastuser',who); }catch(e){}
       sess = {role:who==='owner' ? 'owner' : 'cashier',id:who,name:nm};
       logA('login','دخول');
-      afterLogin();
+      loginFx.ok($('#au-pin'),$('#au-go')).then(afterLogin);
     });
   }
 
