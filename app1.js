@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app1.js']='v64';
+(window.__F=window.__F||{})['app1.js']='v65';
 /* مخزني - الجزء 1 من 3 (UTF-8، جنب index.html) */
 
 /* تأثير الدخول: الباسورد غلط = الخط يتميّل ويحمرّ والحقل يهتز، صح = الخط يستقيم ويخضرّ ويطلع علامة صح */
@@ -57,8 +57,37 @@ var loginFx = (function(){
   function restore(btn){ if(btn._fx0!=null){ btn.textContent = btn._fx0; btn._fx0 = null; } btn.classList.remove('fx-busy','fx-done'); btn.disabled = false; }
   return {
     busy: function(btn){ label(btn); btn.disabled = true; btn.classList.add('fx-busy'); btn.innerHTML = '<span class="fx-spin"></span> بيدخل…'; },
+    /* الدواير (حروف الباسورد) بتقع لتحت مع الخط بدل ما تختفي */
+    drop: function(inp){
+      var n = Math.min(inp.value.length,14);
+      if(!n || reduced() || !inp.animate) return;
+      var r = inp.getBoundingClientRect(), cs = getComputedStyle(inp);
+      var fs = parseFloat(cs.fontSize) || 16, d = Math.round(fs*0.55), ls = parseFloat(cs.letterSpacing) || 0;
+      var step = d*1.5 + ls, total = n*step, rtl = cs.direction==='rtl', al = cs.textAlign, x0;
+      if(al==='center') x0 = r.left + r.width/2 - total/2;
+      else if(al==='right' || (rtl && (al==='start' || al==='-webkit-auto' || al==='auto'))) x0 = r.right - (parseFloat(cs.paddingRight)||12) - total;
+      else x0 = r.left + (parseFloat(cs.paddingLeft)||12);
+      var y0 = r.top + r.height/2 - d/2, wireY = r.bottom + 2;
+      var box = document.createElement('div'); box.setAttribute('aria-hidden','true');
+      box.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:95;pointer-events:none';
+      for(var i=0;i<n;i++){
+        var c = document.createElement('i');
+        c.style.cssText = 'position:absolute;border-radius:50%;width:'+d+'px;height:'+d+'px;left:'+Math.round(x0+i*step)+'px;top:'+Math.round(y0)+'px;background:'+cs.color;
+        box.appendChild(c);
+        var fall = (wireY - y0) + 60 + Math.random()*50, dx = (Math.random()-.5)*26, rot = (Math.random()-.5)*50;
+        c.animate([
+          {transform:'translate(0,0)',opacity:1,background:cs.color,offset:0},
+          {transform:'translate(0,'+Math.round((wireY-y0)*0.55)+'px)',opacity:1,background:'#FF4D6A',offset:.45},
+          {transform:'translate('+Math.round(dx*.5)+'px,'+Math.round(wireY-y0-d*.2)+'px) scaleY(.7)',opacity:1,background:'#FF4D6A',offset:.62},
+          {transform:'translate('+Math.round(dx)+'px,'+Math.round(fall)+'px) rotate('+Math.round(rot)+'deg)',opacity:0,background:'#FF4D6A',offset:1}
+        ],{duration:900+i*30,delay:i*45,easing:'cubic-bezier(.45,.05,.8,.5)',fill:'both'});
+      }
+      document.body.appendChild(box);
+      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); },900+n*80+400);
+    },
     bad: function(inp,btn){
       if(btn) restore(btn);
+      loginFx.drop(inp); inp.value = '';
       var w = wire(inp); w.className = 'fx-wire bad';
       inp.classList.remove('fx-shake'); void inp.offsetWidth; inp.classList.add('fx-shake');
     },

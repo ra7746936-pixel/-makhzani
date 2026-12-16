@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app3.js']='v62';
+(window.__F=window.__F||{})['app3.js']='v65';
 /* مخزني - الجزء 3 من 4: الأمان والصلاحيات وسجل العمليات (UTF-8، جنب index.html) */
   var SEC_KEY = 'makhzani-sec', AUD_KEY = 'makhzani-audit', FAIL_KEY = 'makhzani-fail';
   var sec = null, aud = [], audBase = '', audBaseN = 0, sess = null, lastAct = Date.now();
@@ -276,7 +276,6 @@
         noteFail(nm);
         var l = lockLeft();
         err.textContent = l>0 ? 'PIN غلط كتير. استنى '+l+' ثانية' : 'PIN غلط';
-        $('#au-pin').value = '';
         loginFx.bad($('#au-pin'));
         return;
       }

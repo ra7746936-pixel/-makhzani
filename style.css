@@ -363,7 +363,8 @@ select[size]:not([size="1"]){width:100%;min-height:120px}
 
 /* تأثير الدخول */
 .fx-wire{height:3px;margin:-2px 6px 0;border-radius:3px;background:var(--line);transform-origin:center;transition:background .25s,transform .35s,box-shadow .25s}
-.fx-wire.bad{background:#FF4D6A;transform:rotate(-3deg) translateY(2px);box-shadow:0 0 10px rgba(255,77,106,.55)}
+.fx-wire.bad{background:#FF4D6A;transform:rotate(-3deg) translateY(2px);box-shadow:0 0 10px rgba(255,77,106,.55);animation:fxsag .9s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fxsag{0%{transform:none}35%{transform:rotate(-5deg) translateY(12px) scaleX(.96)}70%{transform:rotate(-2deg) translateY(1px)}100%{transform:rotate(-3deg) translateY(2px)}}
 .fx-wire.good{background:#2EE27A;box-shadow:0 0 12px rgba(46,226,122,.65)}
 input.fx-shake{animation:fxshake .45s;border-color:#FF4D6A}
 input.fx-shake{letter-spacing:2px}
@@ -372,7 +373,7 @@ input.fx-shake{letter-spacing:2px}
 @keyframes fxspin{to{transform:rotate(360deg)}}
 .fx-check{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-ink);color:var(--accent);font-size:13px;font-weight:700;animation:fxpop .35s}
 @keyframes fxpop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){input.fx-shake,.fx-check,.fx-spin{animation:none}}
+@media (prefers-reduced-motion:reduce){input.fx-shake,.fx-check,.fx-spin,.fx-wire.bad{animation:none}}
 
 /* ===== حركة البرنامج: كلها transform/opacity (خفيفة على الموبايل) وبتقف لو الجهاز طالب تقليل الحركة ===== */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0A070D;pointer-events:none;transition:opacity .45s,visibility .45s}
