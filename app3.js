@@ -1,9 +1,9 @@
-(window.__F=window.__F||{})['app3.js']='v65';
+(window.__F=window.__F||{})['app3.js']='v69';
 /* مخزني - الجزء 3 من 4: الأمان والصلاحيات وسجل العمليات (UTF-8، جنب index.html) */
   var SEC_KEY = 'makhzani-sec', AUD_KEY = 'makhzani-audit', FAIL_KEY = 'makhzani-fail';
   var sec = null, aud = [], audBase = '', audBaseN = 0, sess = null, lastAct = Date.now();
   var approveCb = null, pendingReset = null, auMode = 'login', pendingUserDel = null, userDelTimer = null;
-  var countDraft = null, pendingCnt = false, cntTimer = null, audFilter = 'all', audShow = 60, secShown = false;
+  var countDraft = null, pendingCnt = false, cntTimer = null, audFilter = 'all', audQ = '', audShow = 60, secShown = false;
   var SENS = {cancel:1,edit:1,delp:1,editp:1,stock:1,fail:1,close:1,cfg:1,user:1,restore:1,count:1,reset:1,delsup:1,entdel:1,entedit:1,approve:1,price:1};
   var ACT_NAME = {login:'دخول',logout:'خروج',fail:'PIN غلط',cancel:'إلغاء فاتورة',edit:'تعديل فاتورة',print:'طباعة',addp:'إضافة صنف',editp:'تعديل صنف',delp:'مسح صنف',stock:'تعديل كمية',restock:'توريد',close:'قفل الدرج',cfg:'إعدادات',user:'حسابات',restore:'استرجاع نسخة',count:'جرد',reset:'فك PIN',sup:'مورد',delsup:'مسح مورد',entdel:'إلغاء حركة مورد',entedit:'تعديل حركة مورد',approve:'موافقة المالك',backup:'نسخة احتياطية',cust:'عميل',price:'سعر معدّل في البيع'};
   var AUD_GROUPS = {
@@ -152,6 +152,7 @@
     lastAct = Date.now();
     $('#auth').hidden = true; setAuthClass(false);
     render(); focusQ();
+    if(typeof autoBackupMaybe==='function') autoBackupMaybe();
   }
   function logout(reason){
     /* كاشير بحساب على السيرفر: الخروج بيطلّعه من الحساب، والقفل التلقائي مبيعملش حاجة */
@@ -434,18 +435,33 @@
     renderAud(); renderCount();
   }
   function audFiltered(){
+    var q = audQ.trim().toLowerCase();
     return aud.filter(function(e){
+      if(q && ((e.who||'')+' '+(e.txt||'')+' '+(ACT_NAME[e.act]||e.act)).toLowerCase().indexOf(q)<0) return false;
       if(audFilter==='all') return true;
       if(audFilter==='sens') return !!SENS[e.act];
       return !!(AUD_GROUPS[audFilter] && AUD_GROUPS[audFilter][e.act]);
     });
   }
+  function audDay(ts){
+    var d = new Date(ts), n = new Date(), y = new Date(Date.now()-86400000);
+    function same(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+    var dd = d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+    return same(d,n) ? 'النهاردة · '+dd : same(d,y) ? 'إمبارح · '+dd : dd;
+  }
+  function audTime(ts){ var d = new Date(ts), h = d.getHours(), m = d.getMinutes(); return (h%12||12)+':'+(m<10 ? '0' : '')+m+' '+(h<12 ? 'ص' : 'م'); }
   function renderAud(){
     var all = audFiltered(), list = all.slice(-audShow).reverse();
     if(mode==='cloud'){ var st = $('#aud-state'); if(st && !/عدّلت|تحذير|محفوظ على السيرفر: /.test(st.textContent)) st.textContent = 'السجل على السيرفر: '+aud.length+' عملية'+(cloudDiag && cloudDiag.a ? ' ('+(cloudDiag.a.c==='سيرفر' ? 'واصل من السيرفر' : 'من الجهاز، مستني النت')+')' : ' (لسه بيحمّل)'); }
+    /* ملخص سريع للي معروض */
+    var sensN = 0, who = {}, top = '', topN = 0;
+    all.forEach(function(e){ if(SENS[e.act]) sensN++; var w = e.who || '—'; who[w] = (who[w]||0)+1; if(who[w]>topN){ topN = who[w]; top = w; } });
+    $('#aud-sum').innerHTML = all.length ? '<span><b>'+all.length+'</b> عملية</span><span class="'+(sensN ? 'warn' : '')+'"><b>'+sensN+'</b> حساسة</span><span>أكتر واحد نشاطًا: <b>'+esc(top)+'</b> ('+topN+')</span>' : '';
+    var lastDay = '';
     $('#aud-list').innerHTML = list.length ? list.map(function(e){
-      return '<li class="aud'+(SENS[e.act] ? ' sens' : '')+'"><span class="when">'+dt(e.ts)+' · '+esc(e.who)+'</span><span class="what">'+esc(e.txt)+'</span>'+
-        '<span class="sum"><span class="pill '+(SENS[e.act] ? 'warn' : 'zero')+'">'+esc(ACT_NAME[e.act] || e.act)+'</span></span></li>';
+      var day = audDay(e.ts), head = day!==lastDay ? '<li class="aud-day">'+esc(day)+'</li>' : ''; lastDay = day;
+      return head+'<li class="aud'+(SENS[e.act] ? ' sens' : '')+'"><span class="sum"><span class="pill '+(SENS[e.act] ? 'warn' : 'zero')+'">'+esc(ACT_NAME[e.act] || e.act)+'</span></span>'+
+        '<span class="what">'+esc(e.txt)+'</span><span class="when">'+audTime(e.ts)+' · '+esc(e.who)+'</span></li>';
     }).join('') : '<li class="note">مفيش عمليات بالفلتر ده.</li>';
     $('#aud-more').hidden = all.length<=audShow;
   }
@@ -550,6 +566,7 @@
     countDraft[id] = inp.value==='' ? '' : parseFloat(inp.value);
     renderCount();
   });
+  $('#aud-q').addEventListener('input',debounce(function(){ audQ = $('#aud-q').value; audShow = 60; renderAud(); },200));
   $('#aud-filter').addEventListener('change',function(){ audFilter = $('#aud-filter').value; audShow = 60; renderAud(); });
 
   $('#u-form').addEventListener('submit',function(e){

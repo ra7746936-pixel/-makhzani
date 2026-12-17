@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app4.js']='v64';
+(window.__F=window.__F||{})['app4.js']='v68';
 /* مخزني - الجزء 4 من 4 (UTF-8، جنب index.html) */
   /* ---------- أحداث ---------- */
   document.addEventListener('click',function(e){
@@ -12,6 +12,7 @@
     switch(btn.dataset.act){
       case 'add': {
         if(!p || p.qty<=0) return;
+        if(isKg(p)){ wtOpen(id); return; }   /* صنف بالكيلو: نافذة الوزن بالجرام والسعر لايف */
         var cur = cart[id]||0, next = round(Math.min(cur+1,p.qty));
         if(next===cur){ toast('وصلت لآخر كمية متاحة من '+p.name,true); return; }
         cart[id] = next; $('#q').value = ''; renderSell();
@@ -864,3 +865,37 @@ document.addEventListener('click',function(e){
     setTimeout(function(){ try{ window.print(); }catch(err){ done(); toast('الطباعة مش متاحة هنا',true); } },50);
   }
 });
+
+/* ---------- نافذة الوزن: اكتب الجرامات والبرنامج يحسب السعر من سعر الكيلو ---------- */
+var wtId = null;
+function wtPrice(id){ var p = products.get(id); return cartPrice[id]!=null ? cartPrice[id] : (p ? p.price : 0); }
+function wtOpen(id){
+  var p = products.get(id); if(!p) return;
+  wtId = id; var left = round(p.qty - (cart[id]||0));
+  $('#wt-name').textContent = p.name;
+  $('#wt-price').textContent = 'سعر الكيلو: '+money(wtPrice(id));
+  $('#wt-stock').textContent = 'المتاح: '+wtTxt(Math.max(0,left),p.unit)+(cart[id] ? ' (غير اللي في الفاتورة)' : '');
+  $('#wt-g').value = ''; wtCalc(); $('#wt').hidden = false;
+  setTimeout(function(){ try{ $('#wt-g').focus(); }catch(e){} },30);
+}
+function wtClose(){ $('#wt').hidden = true; wtId = null; }
+function wtGrams(){ var v = parseFloat($('#wt-g').value); return (v>0 && isFinite(v)) ? v : 0; }
+function wtCalc(){
+  var p = wtId ? products.get(wtId) : null, g = wtGrams(), out = $('#wt-out'), ok = $('#wt-ok');
+  if(!p || !g){ out.textContent = 'اكتب الوزن وهيظهرلك السعر'; out.classList.remove('bad'); ok.disabled = true; return; }
+  var left = round(p.qty - (cart[wtId]||0)), q = g/1000;
+  if(q > left+1e-9){ out.textContent = 'الوزن أكبر من المتاح ('+wtTxt(Math.max(0,left),p.unit)+')'; out.classList.add('bad'); ok.disabled = true; return; }
+  out.classList.remove('bad'); ok.disabled = false;
+  out.textContent = wtTxt(round(q),p.unit)+' = '+money(rm(q*wtPrice(wtId)));
+}
+function wtAdd(){
+  var p = wtId ? products.get(wtId) : null, g = wtGrams(); if(!p || !g) return;
+  var q = round(g/1000), left = round(p.qty - (cart[wtId]||0)); if(q > left+1e-9) return;
+  cart[wtId] = round((cart[wtId]||0)+q); var id = wtId; wtClose(); $('#q').value = ''; renderSell(); toast('اتضاف '+wtTxt(q,p.unit)+' من '+p.name); focusQ();
+}
+$('#wt-g').addEventListener('input',wtCalc);
+$('#wt-g').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(!$('#wt-ok').disabled) wtAdd(); } else if(e.key==='Escape') wtClose(); });
+$('#wt-quick').addEventListener('click',function(e){ var b = e.target.closest('[data-wt]'); if(!b) return; $('#wt-g').value = b.getAttribute('data-wt'); wtCalc(); try{ $('#wt-g').focus(); }catch(x){} });
+$('#wt-ok').addEventListener('click',wtAdd);
+$('#wt-no').addEventListener('click',wtClose);
+$('#wt').addEventListener('click',function(e){ if(e.target===this) wtClose(); });

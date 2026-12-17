@@ -1,4 +1,7 @@
-(window.__F=window.__F||{})['app1.js']='v65';
+(window.__F=window.__F||{})['app1.js']='v67';
+/* الحركة شغالة دايمًا (حتى لو ويندوز مقفّل الأنيميشن). تقدر توقفها بـ localStorage 'makhzani-motion' = 'reduce' */
+var noMotion = function(){ return document.documentElement.getAttribute('data-motion')==='reduce'; };
+(function(){ var m = 'full'; try{ if(localStorage.getItem('makhzani-motion')==='reduce') m = 'reduce'; }catch(e){} document.documentElement.setAttribute('data-motion',m); })();
 /* مخزني - الجزء 1 من 3 (UTF-8، جنب index.html) */
 
 /* تأثير الدخول: الباسورد غلط = الخط يتميّل ويحمرّ والحقل يهتز، صح = الخط يستقيم ويخضرّ ويطلع علامة صح */
@@ -9,7 +12,7 @@ function typeText(el,txt){
   txt = String(txt==null ? '' : txt);
   if(el._tw){ clearInterval(el._tw); el._tw = 0; }
   el.classList.remove('fx-caret');
-  var red = false; try{ red = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var red = noMotion();
   if(red || txt.length<2 || txt.length>140){ el.textContent = txt; return; }
   el.textContent = '';
   var i = 0, step = Math.max(1,Math.ceil(txt.length/28));
@@ -23,7 +26,7 @@ function typeText(el,txt){
 /* علامة صح خضرا بتطلع لحظة عند نجاح عملية مهمة (البيع مثلا). مش بتلمس أي رقم ولا بتمنع اللمس */
 function fxOk(){
   try{
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(noMotion()) return;
     var d = document.createElement('div'); d.className = 'fx-burst'; d.setAttribute('aria-hidden','true');
     d.innerHTML = '<span><i></i>&#10003;</span>';
     document.body.appendChild(d);
@@ -43,7 +46,7 @@ function fxWatch(sel){
   }catch(e){}
 }
 var loginFx = (function(){
-  function reduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+  function reduced(){ return noMotion(); }
   function wire(inp){
     var w = inp.nextElementSibling;
     if(!w || !w.classList.contains('fx-wire')){
@@ -60,30 +63,55 @@ var loginFx = (function(){
     /* الدواير (حروف الباسورد) بتقع لتحت مع الخط بدل ما تختفي */
     drop: function(inp){
       var n = Math.min(inp.value.length,14);
-      if(!n || reduced() || !inp.animate) return;
+      if(!n || reduced()) return;
       var r = inp.getBoundingClientRect(), cs = getComputedStyle(inp);
       var fs = parseFloat(cs.fontSize) || 16, d = Math.round(fs*0.55), ls = parseFloat(cs.letterSpacing) || 0;
       var step = d*1.5 + ls, total = n*step, rtl = cs.direction==='rtl', al = cs.textAlign, x0;
       if(al==='center') x0 = r.left + r.width/2 - total/2;
       else if(al==='right' || (rtl && (al==='start' || al==='-webkit-auto' || al==='auto'))) x0 = r.right - (parseFloat(cs.paddingRight)||12) - total;
       else x0 = r.left + (parseFloat(cs.paddingLeft)||12);
-      var y0 = r.top + r.height/2 - d/2, wireY = r.bottom + 2;
+      /* الخط المايل: مركزه تحت الخانة، وبيميل 3 درجات (الطرف اليمين أعلى). الدواير بتنزل عليه وتتدحرج لتحت لحد ما تقع من طرفه */
+      var TAN = Math.tan(3*Math.PI/180), cx = r.left + r.width/2, cy = r.bottom + 1.5, L = (r.width-12)/2;
+      function lineY(x){ return cy - (x-cx)*TAN - d/2 - 1.5; }
       var box = document.createElement('div'); box.setAttribute('aria-hidden','true');
       box.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:95;pointer-events:none';
-      for(var i=0;i<n;i++){
+      var dots = [], y0 = r.top + r.height/2 - d/2, base = getComputedStyle(inp).color;
+      for(var k=0;k<n;k++){
         var c = document.createElement('i');
-        c.style.cssText = 'position:absolute;border-radius:50%;width:'+d+'px;height:'+d+'px;left:'+Math.round(x0+i*step)+'px;top:'+Math.round(y0)+'px;background:'+cs.color;
+        c.style.cssText = 'position:absolute;left:0;top:0;border-radius:50%;width:'+d+'px;height:'+d+'px;background:'+base+';will-change:transform';
         box.appendChild(c);
-        var fall = (wireY - y0) + 60 + Math.random()*50, dx = (Math.random()-.5)*26, rot = (Math.random()-.5)*50;
-        c.animate([
-          {transform:'translate(0,0)',opacity:1,background:cs.color,offset:0},
-          {transform:'translate(0,'+Math.round((wireY-y0)*0.55)+'px)',opacity:1,background:'#FF4D6A',offset:.45},
-          {transform:'translate('+Math.round(dx*.5)+'px,'+Math.round(wireY-y0-d*.2)+'px) scaleY(.7)',opacity:1,background:'#FF4D6A',offset:.62},
-          {transform:'translate('+Math.round(dx)+'px,'+Math.round(fall)+'px) rotate('+Math.round(rot)+'deg)',opacity:0,background:'#FF4D6A',offset:1}
-        ],{duration:900+i*30,delay:i*45,easing:'cubic-bezier(.45,.05,.8,.5)',fill:'both'});
+        dots.push({el:c,x:x0+k*step,y:y0,vx:0,vy:0,ph:0,delay:k*70,t:0,done:false,bounced:false});
       }
       document.body.appendChild(box);
-      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); },900+n*80+400);
+      var G = 2400, ROLL = 560, last = performance.now(), start = last, bottomY = r.bottom + 170;
+      function frame(now){
+        var dt = Math.min(0.04,(now-last)/1000); last = now; var live = 0;
+        dots.forEach(function(p){
+          if(p.done) return;
+          p.t += dt*1000; if(p.t < p.delay){ live++; return; }
+          if(p.ph===0){            /* وقوع على الخط */
+            p.vy += G*dt; p.y += p.vy*dt;
+            var ly = lineY(p.x);
+            if(p.y >= ly){
+              p.y = ly;
+              if(!p.bounced){ p.bounced = true; p.vy = -p.vy*0.28; p.ph = 0; p.el.style.background = '#FF4D6A'; if(Math.abs(p.vy)<60){ p.ph = 1; p.vy = 0; } }
+              else { p.ph = 1; p.vy = 0; }
+            }
+          } else if(p.ph===1){     /* تدحرج على الخط المايل (لليسار لتحت) */
+            p.vx -= ROLL*dt; p.x += p.vx*dt; p.y = lineY(p.x);
+            if(p.x < cx - L - d*0.3){ p.ph = 2; p.vy = -p.vx*TAN; }
+          } else {                 /* وقعة من طرف الخط */
+            p.vy += G*dt; p.y += p.vy*dt; p.x += p.vx*dt;
+            p.el.style.opacity = Math.max(0,1-(p.y-(cy-d))/150);
+            if(p.y > bottomY){ p.done = true; p.el.style.opacity = 0; return; }
+          }
+          p.el.style.transform = 'translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)';
+          live++;
+        });
+        if(live && now-start < 4500) requestAnimationFrame(frame);
+        else if(box.parentNode) box.parentNode.removeChild(box);
+      }
+      requestAnimationFrame(frame);
     },
     bad: function(inp,btn){
       if(btn) restore(btn);

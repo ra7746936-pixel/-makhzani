@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0A070D">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=69">
 <script>
 /* ===== إعدادات الترخيص: للنسخة اللي بتبعتها للعملاء بس ===== */
 var LICENSE_PUBLIC_KEY = '';
@@ -32,12 +32,12 @@ setTimeout(function(){
 </script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><picture><source srcset="logo-lg.webp?v=65" type="image/webp"><img src="logo-lg.png?v=65" alt="" width="132" height="132"></picture><b id="sp-t">مخزني</b><div class="sp-bar"><i></i></div></div>
+<div id="splash" aria-hidden="true"><picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img src="logo-lg.png?v=69" alt="" width="132" height="132"></picture><b id="sp-t">مخزني</b><div class="sp-bar"><i></i></div></div>
 <script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("mk-sp")){s.parentNode.removeChild(s);return;}sessionStorage.setItem("mk-sp","1");}catch(e){}setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);},1300);})();</script>
 <div class="wrap" id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">
-      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=65" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=65" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
+      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=69" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=69" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
       <div class="brand-r"><button id="theme-btn" class="btn ghost sm theme-btn" type="button" aria-label="تبديل بين الوضع الفاتح والغامق" title="فاتح / غامق">☀</button><span id="who" class="chip who"></span><button id="lock-now" class="btn ghost sm" type="button" data-act="logout" hidden>قفل</button><span id="sync" class="chip">بيحمّل…</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="الشاشات">
@@ -226,6 +226,8 @@ setTimeout(function(){
       <div class="panel" id="backup" hidden>
         <h2>نسخة احتياطية</h2>
         <p class="hint" id="b-last">لسه ماعملتش نسخة احتياطية.</p>
+        <label class="chk" for="bk-auto"><input type="checkbox" id="bk-auto"> نزّل نسخة احتياطية تلقائيًا مرة كل يوم (على الجهاز ده)</label>
+        <p class="hint" id="bk-auto-h">بتتنزل أول ما المالك يدخل كل يوم، وبتلاقيها في فولدر التنزيلات. لو المتصفح سألك "السماح بتنزيلات متعددة؟" وافق.</p>
         <div class="row-actions">
           <button class="btn primary" id="b-xlsx" type="button">حمّل نسخة Excel</button>
           <button class="btn" id="b-export" type="button">حمّل ملف الاسترجاع</button>
@@ -670,9 +672,12 @@ setTimeout(function(){
         <div class="pform">
           <div class="wide"><label for="aud-filter">عرض</label>
             <select id="aud-filter"><option value="all">كل العمليات</option><option value="sens">الحساسة بس</option><option value="inv">الفواتير</option><option value="stk">المخزن</option><option value="login">الدخول</option><option value="close">قفل الدرج</option></select></div>
+          <div class="wide"><label for="aud-q">دوّر</label>
+            <input id="aud-q" type="search" placeholder="اسم الكاشير أو كلمة من العملية" autocomplete="off"></div>
         </div>
         <div class="row-actions"><button class="btn" type="button" data-act="aud-verify">تحقق إن السجل سليم</button><button class="btn" type="button" data-act="aud-export">تصدير السجل لـ Excel</button></div>
         <p class="hint" id="aud-state"></p>
+        <div class="aud-sum" id="aud-sum"></div>
         <ul id="aud-list" class="recent"></ul>
         <div class="row-actions"><button class="btn ghost" id="aud-more" type="button" data-act="aud-more" hidden>اعرض أكتر</button></div>
       </div>
@@ -687,7 +692,7 @@ setTimeout(function(){
 
 <div id="cloud" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=65" type="image/webp"><img class="login-logo" src="logo-lg.png?v=65" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="cd-title">بيتصل…</h2>
     <div class="fx-load" id="cd-load" hidden><i></i></div>
@@ -709,7 +714,7 @@ setTimeout(function(){
 
 <div id="lock" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=65" type="image/webp"><img class="login-logo" src="logo-lg.png?v=65" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="lock-title">التطبيق محتاج تفعيل</h2>
     <p class="hint" id="lock-msg"></p>
@@ -733,7 +738,7 @@ setTimeout(function(){
 
 <div id="auth" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=65" type="image/webp"><img class="login-logo" src="logo-lg.png?v=65" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="au-title">تسجيل الدخول</h2>
     <div class="fx-load" id="au-load" hidden><i></i></div>
@@ -761,6 +766,24 @@ setTimeout(function(){
   </div>
 </div>
 
+<div id="wt" class="modal" hidden>
+  <div class="panel">
+    <h2 id="wt-name">وزن الصنف</h2>
+    <p class="hint" id="wt-price"></p>
+    <label for="wt-g">الوزن بالجرام</label>
+    <input id="wt-g" type="number" inputmode="decimal" min="1" step="any" placeholder="مثلا 175" autocomplete="off">
+    <div class="wt-quick" id="wt-quick">
+      <button type="button" class="flt-b" data-wt="100">100 جرام</button>
+      <button type="button" class="flt-b" data-wt="250">ربع كيلو</button>
+      <button type="button" class="flt-b" data-wt="500">نص كيلو</button>
+      <button type="button" class="flt-b" data-wt="1000">كيلو</button>
+    </div>
+    <div class="wt-out" id="wt-out">اكتب الوزن وهيظهرلك السعر</div>
+    <p class="hint" id="wt-stock"></p>
+    <div class="row-actions"><button class="btn primary" id="wt-ok" type="button">إضافة للفاتورة</button><button class="btn ghost" id="wt-no" type="button">إلغاء</button></div>
+  </div>
+</div>
+
 <div id="approve" class="modal" hidden>
   <div class="panel">
     <h2>محتاج موافقة المالك</h2>
@@ -772,14 +795,14 @@ setTimeout(function(){
   </div>
 </div>
 
-<script src="fb.js?v=65" charset="utf-8"></script>
-<script src="app1.js?v=65" charset="utf-8"></script>
-<script src="app2.js?v=65" charset="utf-8"></script>
-<script src="app3.js?v=65" charset="utf-8"></script>
-<script src="cloud.js?v=65" charset="utf-8"></script>
-<script src="app4.js?v=65" charset="utf-8"></script>
-<script src="qr.js?v=65" charset="utf-8"></script>
-<script src="app6.js?v=65" charset="utf-8"></script>
-<script src="app5.js?v=65" charset="utf-8"></script>
+<script src="fb.js?v=69" charset="utf-8"></script>
+<script src="app1.js?v=69" charset="utf-8"></script>
+<script src="app2.js?v=69" charset="utf-8"></script>
+<script src="app3.js?v=69" charset="utf-8"></script>
+<script src="cloud.js?v=69" charset="utf-8"></script>
+<script src="app4.js?v=69" charset="utf-8"></script>
+<script src="qr.js?v=69" charset="utf-8"></script>
+<script src="app6.js?v=69" charset="utf-8"></script>
+<script src="app5.js?v=69" charset="utf-8"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app5.js']='v64';
+(window.__F=window.__F||{})['app5.js']='v69';
 /* مخزني - الجزء 5 (UTF-8، جنب index.html): الاستيراد والفواتير والعملاء ثم بداية التشغيل */
 /* ---------- استيراد أصناف من Excel / CSV (المالك بس) ---------- */
 var impRows = null, impBusy = false;
@@ -707,3 +707,4 @@ function setUnitSel(u){
 })();
 
 fxWatch('#total'); fxWatch('#chg'); fxWatch('#sync');
+$('#bk-auto').addEventListener('change',function(){ try{ localStorage.setItem('makhzani-autobk',this.checked ? '1' : '0'); if(this.checked) localStorage.removeItem('makhzani-autobk-day'); }catch(e){} toast(this.checked ? 'تمام. هتتنزل نسخة احتياطية كل يوم أول ما تدخل' : 'اتقفلت النسخة التلقائية'); });

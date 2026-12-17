@@ -154,7 +154,8 @@ tr:last-child td{border-bottom:0}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--bad-ink);color:var(--bad-bg)}
-@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+/* تقليل الحركة: بيشتغل بس لو data-motion=reduce */
+html[data-motion="reduce"] .toast{transition:none}
 
 @media (max-width:760px){
   .sell-grid{grid-template-columns:1fr}
@@ -363,8 +364,8 @@ select[size]:not([size="1"]){width:100%;min-height:120px}
 
 /* تأثير الدخول */
 .fx-wire{height:3px;margin:-2px 6px 0;border-radius:3px;background:var(--line);transform-origin:center;transition:background .25s,transform .35s,box-shadow .25s}
-.fx-wire.bad{background:#FF4D6A;transform:rotate(-3deg) translateY(2px);box-shadow:0 0 10px rgba(255,77,106,.55);animation:fxsag .9s cubic-bezier(.3,1.4,.5,1) both}
-@keyframes fxsag{0%{transform:none}35%{transform:rotate(-5deg) translateY(12px) scaleX(.96)}70%{transform:rotate(-2deg) translateY(1px)}100%{transform:rotate(-3deg) translateY(2px)}}
+.fx-wire.bad{background:#FF4D6A;transform:rotate(-3deg) translateY(2px);box-shadow:0 0 10px rgba(255,77,106,.55);animation:fxsag .4s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes fxsag{0%{transform:none}60%{transform:rotate(-4deg) translateY(4px)}100%{transform:rotate(-3deg) translateY(2px)}}
 .fx-wire.good{background:#2EE27A;box-shadow:0 0 12px rgba(46,226,122,.65)}
 input.fx-shake{animation:fxshake .45s;border-color:#FF4D6A}
 input.fx-shake{letter-spacing:2px}
@@ -373,7 +374,8 @@ input.fx-shake{letter-spacing:2px}
 @keyframes fxspin{to{transform:rotate(360deg)}}
 .fx-check{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-ink);color:var(--accent);font-size:13px;font-weight:700;animation:fxpop .35s}
 @keyframes fxpop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){input.fx-shake,.fx-check,.fx-spin,.fx-wire.bad{animation:none}}
+/* تقليل الحركة: بيشتغل بس لو data-motion=reduce */
+html[data-motion="reduce"] input.fx-shake,html[data-motion="reduce"] .fx-check,html[data-motion="reduce"] .fx-spin,html[data-motion="reduce"] .fx-wire.bad{animation:none}
 
 /* ===== حركة البرنامج: كلها transform/opacity (خفيفة على الموبايل) وبتقف لو الجهاز طالب تقليل الحركة ===== */
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0A070D;pointer-events:none;transition:opacity .45s,visibility .45s}
@@ -419,10 +421,9 @@ main section:not([hidden]){animation:fxrise .32s cubic-bezier(.2,.8,.2,1) both}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(46,226,122,.22);transition:box-shadow .2s}
 .chip.who{animation:fxfade .6s both}
 .brand-logo{transition:transform .5s}.brand-logo:hover{transform:rotate(360deg)}
-@media (prefers-reduced-motion:reduce){
-  #splash img,.sp-bar i,.fx-load i,.lock::before,.lock-card,.lock-card > *,.lock-card .login-logo,.btn.primary.big::after,main section,.panel,.plist li,.cart .cl,.fx-caret::after{animation:none!important}
-  .btn,.tab,.brand-logo{transition:none}
-}
+/* تقليل الحركة: بيشتغل بس لو data-motion=reduce */
+html[data-motion="reduce"] #splash img,html[data-motion="reduce"] .sp-bar i,html[data-motion="reduce"] .fx-load i,html[data-motion="reduce"] .lock::before,html[data-motion="reduce"] .lock-card,html[data-motion="reduce"] .lock-card > *,html[data-motion="reduce"] .lock-card .login-logo,html[data-motion="reduce"] .btn.primary.big::after,html[data-motion="reduce"] main section,html[data-motion="reduce"] .panel,html[data-motion="reduce"] .plist li,html[data-motion="reduce"] .cart .cl,html[data-motion="reduce"] .fx-caret::after{animation:none!important}
+html[data-motion="reduce"] .btn,html[data-motion="reduce"] .tab,html[data-motion="reduce"] .brand-logo{transition:none}
 
 /* فلتر العملاء والموردين */
 .flt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}
@@ -473,7 +474,20 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(46,226,122,.22
 .fx-burst{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;animation:fxburst 1s ease-out both}
 .fx-burst span{position:relative;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:52px;font-weight:700;box-shadow:0 10px 40px rgba(46,226,122,.45)}
 .fx-burst i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--accent);animation:fxring .9s ease-out both}
-@media (prefers-reduced-motion:reduce){
-  .modal:not([hidden]),.modal:not([hidden]) .panel,.tile,.fx-bump,.slist li,.recent li,.ledger-row,.clist li,.lic-note,.bk-warn,.chip::before,.tab[aria-selected="true"],.fx-burst{animation:none!important}
-  .sup-row,.plist li,.pill{transition:none}
-}
+/* تقليل الحركة: بيشتغل بس لو data-motion=reduce */
+html[data-motion="reduce"] .modal:not([hidden]),html[data-motion="reduce"] .modal:not([hidden]) .panel,html[data-motion="reduce"] .tile,html[data-motion="reduce"] .fx-bump,html[data-motion="reduce"] .slist li,html[data-motion="reduce"] .recent li,html[data-motion="reduce"] .ledger-row,html[data-motion="reduce"] .clist li,html[data-motion="reduce"] .lic-note,html[data-motion="reduce"] .bk-warn,html[data-motion="reduce"] .chip::before,html[data-motion="reduce"] .tab[aria-selected="true"],html[data-motion="reduce"] .fx-burst{animation:none!important}
+html[data-motion="reduce"] .sup-row,html[data-motion="reduce"] .plist li,html[data-motion="reduce"] .pill{transition:none}
+
+/* نافذة الوزن */
+.wt-quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.wt-out{margin:8px 0;padding:14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:22px;font-weight:700;text-align:center;color:var(--accent);min-height:56px;display:grid;place-items:center}
+.wt-out.bad{color:var(--bad-ink,#F5A89D);font-size:16px}
+#wt-g{font-size:24px;text-align:center}
+
+/* سجل العمليات */
+.aud-sum{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.aud-sum b{color:var(--ink)}.aud-sum .warn b{color:var(--bad-ink,#F5A89D)}
+.recent li.aud-day{position:sticky;top:0;z-index:1;padding:6px 10px;margin-top:8px;border-radius:8px;background:var(--surface2);color:var(--accent);font-size:13px;font-weight:700;border:0}
+.recent li.aud{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;border-inline-start:4px solid var(--line);padding-inline-start:10px}
+.recent li.aud.sens{border-inline-start-color:var(--bad-ink,#F5A89D)}
+.recent li.aud .sum{grid-row:1/3}.recent li.aud .when{grid-column:2;font-size:12px;color:var(--muted)}.recent li.aud .what{grid-column:2}

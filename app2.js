@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app2.js']='v64';
+(window.__F=window.__F||{})['app2.js']='v69';
 /* مخزني - الجزء 2 من 3 (UTF-8، جنب index.html) */
   /* ---------- مرتجعات وتعديل الفواتير ---------- */
   function findSale(id){ for(var i=0;i<sales.length;i++){ if(sales[i].id===id) return sales[i]; } var o = window.oldSales||[]; for(var j=0;j<o.length;j++){ if(o[j].id===id) return o[j]; } return null; }
@@ -603,6 +603,7 @@
     $('#b-last').textContent = last
       ? 'آخر نسخة احتياطية: '+dt(+last)
       : 'لسه ماعملتش نسخة احتياطية.';
+    var ba = $('#bk-auto'); if(ba){ try{ ba.checked = localStorage.getItem(BKA_KEY)==='1'; }catch(e){} }
     /* تذكير للمالك لو عدّى 3 أيام من غير نسخة */
     var w = $('#bk-warn');
     if(w){
@@ -613,7 +614,16 @@
   }
 
   function withAll(cb){ if(typeof cloudAll==='function') cloudAll(cb); else cb(sales,aud); }
-  function exportBackup(){ withAll(doExportBackup); }
+  function exportBackup(){ withAll(function(S,A){ doExportBackup(S,A); }); }
+  /* نسخة تلقائية: مرة في اليوم، أول ما المالك يدخل، لو فعّلها على الجهاز ده */
+  var BKA_KEY = 'makhzani-autobk', BKD_KEY = 'makhzani-autobk-day';
+  function autoBackupMaybe(){
+    if(!isOwner() || (mode!=='cloud' && mode!=='local')) return;
+    var d = new Date(), today = d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+    try{ if(localStorage.getItem(BKA_KEY)!=='1' || localStorage.getItem(BKD_KEY)===today) return; localStorage.setItem(BKD_KEY,today); }catch(e){ return; }
+    setTimeout(function(){ withAll(function(S,A){ doExportBackup(S,A,true); }); },5000);
+  }
+  window.autoBackupMaybe = autoBackupMaybe;
   function buildBackup(S,A){ return {app:'makhzani',version:1,exportedAt:Date.now(),products:Array.from(products.values()),sales:S,suppliers:Array.from(suppliers.values()),customers:Array.from(customers.values()),expenses:Array.from(expenses.values()),seq:invSeq,audit:A}; }
   /* بتستخدمها خاصية الرفع على Drive (cloud.js) */
   window.mkBackupData = function(cb){ withAll(function(S,A){ cb(buildBackup(S,A)); }); };
@@ -622,7 +632,7 @@
     if(typeof cloudMarkBackup==='function') cloudMarkBackup();
     renderBackup(); logA('backup','رفع نسخة احتياطية على '+where);
   };
-  function doExportBackup(S,A){
+  function doExportBackup(S,A,auto){
     var data = buildBackup(S,A);
     var blob = new Blob([JSON.stringify(data)],{type:'application/json'});
     var url = URL.createObjectURL(blob);
@@ -635,8 +645,8 @@
     try{ localStorage.setItem(BK_KEY,String(Date.now())); }catch(e){}
     if(typeof cloudMarkBackup==='function') cloudMarkBackup();
     renderBackup();
-    logA('backup','تحميل نسخة احتياطية');
-    toast('اتحمّل ملف الاسترجاع. احتفظ بيه في مكان آمن');
+    logA('backup',auto ? 'نسخة احتياطية تلقائية (تحميل)' : 'تحميل نسخة احتياطية');
+    toast(auto ? 'اتحمّلت نسخة احتياطية تلقائية لليوم' : 'اتحمّل ملف الاسترجاع. احتفظ بيه في مكان آمن');
   }
 
   function cleanBackup(d){
