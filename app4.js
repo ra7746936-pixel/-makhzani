@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app4.js']='v68';
+(window.__F=window.__F||{})['app4.js']='v71';
 /* مخزني - الجزء 4 من 4 (UTF-8، جنب index.html) */
   /* ---------- أحداث ---------- */
   document.addEventListener('click',function(e){
@@ -12,6 +12,11 @@
     switch(btn.dataset.act){
       case 'add': {
         if(!p || p.qty<=0) return;
+        if(isKgW(p)){
+          var cw = cart[id]||0;
+          if(p.qty-cw<1-1e-9){ toast('فاضل من '+p.name+' '+wtTxt(round(Math.max(0,p.qty-cw)),p.unit)+' بس، أقل من كيلو',true); return; }
+          cart[id] = round(cw+1); $('#q').value = ''; renderSell(); focusQ(); break;
+        }
         if(isKg(p)){ wtOpen(id); return; }   /* صنف بالكيلو: نافذة الوزن بالجرام والسعر لايف */
         var cur = cart[id]||0, next = round(Math.min(cur+1,p.qty));
         if(next===cur){ toast('وصلت لآخر كمية متاحة من '+p.name,true); return; }
@@ -28,12 +33,12 @@
       }
       case 'inc': {
         if(!p) return;
-        var c2 = cart[id]||0, n2 = round(Math.min(c2+(isKg(p) ? 0.25 : 1),p.qty));
+        var c2 = cart[id]||0, n2 = round(Math.min(c2+(isKg(p) && !p.kgw ? 0.25 : 1),p.qty));
         if(n2===c2){ toast('وصلت لآخر كمية متاحة من '+p.name,true); return; }
         cart[id] = n2; renderSell(); break;
       }
       case 'dec': {
-        var c3 = round((cart[id]||0)-(isKg(p) ? 0.25 : 1));
+        var c3 = round((cart[id]||0)-(isKg(p) && !p.kgw ? 0.25 : 1));
         if(c3>0) cart[id]=c3; else delete cart[id];
         renderSell(); break;
       }
@@ -41,7 +46,7 @@
       case 'edit': {
         if(!p) return;
         editingId = id;
-        $('#f-name').value = p.name; $('#f-price').value = p.price; $('#f-cost').value = (p.cost==null?'':p.cost); $('#f-qty').value = p.svc ? '' : p.qty; $('#f-svc').checked = !!p.svc; svcToggle(); $('#f-barcode').value = p.barcode||''; $('#f-pack').value = p.pack>1 ? p.pack : ''; setUnitSel(p.unit||''); $('#f-ctn-wrap').hidden = true;
+        $('#f-name').value = p.name; $('#f-price').value = p.price; $('#f-cost').value = (p.cost==null?'':p.cost); $('#f-qty').value = p.svc ? '' : p.qty; $('#f-svc').checked = !!p.svc; svcToggle(); $('#f-barcode').value = p.barcode||''; $('#f-pack').value = p.pack>1 ? p.pack : ''; setUnitSel(p.unit||''); $('#f-kgw').checked = !!p.kgw; kgwToggle(); $('#f-ctn-wrap').hidden = true;
         $('#f-title').textContent = 'تعديل الصنف';
         $('#f-submit').textContent = 'حفظ التعديل';
         $('#f-qty-label').textContent = 'الفاضل دلوقتي';
@@ -221,6 +226,7 @@
     if(!inp) return;
     var id = inp.dataset.qty, p = products.get(id), v = parseFloat(inp.value);
     if(!p) return;
+    if(p.kgw && v>0) v = Math.max(1,Math.round(v));   /* كيلو كامل بس */
     if(!(v>0)){ delete cart[id]; }
     else if(v>p.qty){ cart[id]=p.qty; toast('المتاح من '+p.name+' '+fmt(p.qty)+' بس',true); }
     else cart[id]=round(v);
@@ -260,6 +266,7 @@
     var costV = parseFloat($('#f-cost').value), cost = costV>=0 ? round(costV) : null;
     var barcode = $('#f-barcode').value.trim();
     var unit = $('#f-unit').value, svc = $('#f-svc').checked;
+    var kgw = !!(!svc && isKgU(unit) && $('#f-kgw').checked);
     if(svc){ qty = SVC_QTY; $('#f-pack').value = ''; $('#f-ctn').value = ''; }
     var packV = parseInt($('#f-pack').value,10), pack = packV>1 ? packV : 0;
     if(unit && (pack || parseFloat($('#f-ctn').value)>0)){ toast('الكرتونة للأصناف بالقطعة بس. امسح عدد القطع في الكرتونة أو اختار الوحدة «قطعة».',true); $('#f-pack').focus(); return; }
@@ -285,11 +292,11 @@
         if((old.barcode||'')!==barcode) ch.push('الباركود');
         if(!svc && !old.svc && old.qty!==round(qty)) logA('stock','تعديل كمية '+old.name+' من '+fmt(old.qty)+' إلى '+fmt(round(qty)),{pid:old.id,from:old.qty,to:round(qty)});
         if(ch.length) logA('editp','تعديل صنف '+old.name+': '+ch.join('، '));
-        putProduct(Object.assign({},old,{name:name,price:round(price),cost:cost,qty:round(qty),barcode:barcode,pack:pack,unit:unit,svc:svc}));
+        putProduct(Object.assign({},old,{name:name,price:round(price),cost:cost,qty:round(qty),barcode:barcode,pack:pack,unit:unit,svc:svc,kgw:kgw}));
         toast('اتعدّل: '+name);
       } else {
         logA('addp','إضافة صنف: '+name+' بسعر '+money(round(price))+' وكمية '+fmt(round(qty)));
-        putProduct({id:uid(),name:name,price:round(price),qty:round(qty),cost:cost,barcode:barcode,pack:pack,unit:unit,svc:svc,sold:0,revenue:0,created:Date.now()});
+        putProduct({id:uid(),name:name,price:round(price),qty:round(qty),cost:cost,barcode:barcode,pack:pack,unit:unit,svc:svc,kgw:kgw,sold:0,revenue:0,created:Date.now()});
         toast('اتضاف: '+name);
       }
       resetForm();
@@ -787,8 +794,14 @@ function svcToggle(){
   var on = $('#f-svc').checked;
   ['f-qty','f-pack','f-ctn'].forEach(function(id){ var el = $('#'+id); if(el){ el.disabled = on; if(on) el.value = ''; } });
 }
-$('#f-svc').addEventListener('change',svcToggle);
-$('#pform').addEventListener('reset',function(){ setTimeout(svcToggle,0); });
+$('#f-svc').addEventListener('change',function(){ svcToggle(); kgwToggle(); });
+/* خيار الكيلو الكامل بيظهر بس لو الوحدة كيلو والصنف مش خدمة */
+function kgwToggle(){
+  var on = isKgU($('#f-unit').value) && !$('#f-svc').checked;
+  $('#f-kgw-wrap').hidden = !on; if(!on) $('#f-kgw').checked = false;
+}
+$('#f-unit').addEventListener('change',kgwToggle);
+$('#pform').addEventListener('reset',function(){ setTimeout(function(){ svcToggle(); kgwToggle(); },0); });
 
 /* ---------- كشف حساب عميل / مورد (أسبوع / شهر / كل الحركات) + طباعة ---------- */
 function stmtBuild(kind,x,days){

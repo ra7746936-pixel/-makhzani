@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app5.js']='v69';
+(window.__F=window.__F||{})['app5.js']='v72';
 /* مخزني - الجزء 5 (UTF-8، جنب index.html): الاستيراد والفواتير والعملاء ثم بداية التشغيل */
 /* ---------- استيراد أصناف من Excel / CSV (المالك بس) ---------- */
 var impRows = null, impBusy = false;
@@ -475,9 +475,13 @@ window.oldSales = oldSales;
 function loadOldInv(){
   if(oldBusy || mode!=='cloud' || !isOwner() || !db) return;
   var cutoff = Date.now()-CLOUD_DAYS*86400000;
-  var last = oldSales.length ? oldSales[oldSales.length-1].ts : cutoff;
+  /* لو الفواتير الحية وصلت الحد الأقصى (1500)، يبقى أقدم فاتورة معروضة أحدث من 45 يوم. لازم نكمل من عندها
+     مش من حد الـ45 يوم، وإلا الفواتير اللي بينهم بتفضل مخفية (ومحفوظة) ومش بتظهر في أي حتة */
+  var edge = cutoff;
+  if(sales.length>=1500){ var mn = Infinity; sales.forEach(function(x){ if(x.ts<mn) mn = x.ts; }); if(mn<Infinity) edge = mn; }
+  var last = oldSales.length ? Math.min(oldSales[oldSales.length-1].ts,edge) : edge;
   oldBusy = true; renderInv();
-  db.collection('sales').where('ts','<',Math.min(last,cutoff)).orderBy('ts','desc').limit(200).getOnce().then(function(rows){
+  db.collection('sales').where('ts','<',last).orderBy('ts','desc').limit(200).getOnce().then(function(rows){
     rows.forEach(function(s){ if(s && Array.isArray(s.lines) && !oldSales.some(function(x){ return x.id===s.id; })) oldSales.push(s); });
     oldSales.sort(function(a,b){ return b.ts-a.ts; });
     if(rows.length<200) oldDone = true;
@@ -520,6 +524,7 @@ $('#cust-q').addEventListener('keydown',function(e){
   var m = custMatches(this.value);
   if(m.length>=1){ renderCustSel(); $('#cust').value = m[0].id; $('#cust').dispatchEvent(new Event('change')); this.value = ''; renderCustSel(); toast('العميل: '+m[0].name); }
 });
+var custLim = 200;
 function renderCust(){
   renderCustSel();
   if($('#v-cust').hidden) return;
@@ -531,14 +536,18 @@ function renderCust(){
     var ln = linkedNet('cust',x), bal = ln===null ? custStats(x).bal : ln, m = round(bal);
     return {x:x,ln:ln,bal:bal,m:m,side:fltSide(m)};
   });
+  /* مرور واحد على الفواتير بدل مرور لكل عميل (أسرع بكتير مع آلاف العملاء) */
+  var ix = {}; sales.forEach(function(s){ if(s.cust){ var o = ix[s.cust.id] || (ix[s.cust.id] = {n:0,t:0}); o.n++; o.t += s.total; } });
   $('#cu-flt').innerHTML = fltBar(custF,rows);
   var list = rows.filter(function(r){ var x = r.x; return (custF==='all' || r.side===custF) && (!q || x.name.toLowerCase().indexOf(q)>=0 || (x.phone||'').indexOf(q)>=0 || (x.addr||'').toLowerCase().indexOf(q)>=0); });
-  $('#custlist').innerHTML = list.length ? list.map(function(r){
-    var x = r.x, inv = custInvoices(x.id), tot = 0; inv.forEach(function(s){ tot += s.total; });
+  var shown = list.slice(0,custLim);
+  $('#custlist').innerHTML = list.length ? shown.map(function(r){
+    var x = r.x, io = ix[x.id] || {n:0,t:0}, inv = {length:io.n}, tot = io.t;
     var ln = r.ln, cb = custBal(r.bal);
     if(ln!==null) cb = ['صافي: '+cb[0],cb[1]];
     return '<li class="item"><button type="button" class="sup-row" data-act="opencust" data-id="'+esc(x.id)+'"><span class="sup-main"><strong>'+esc(x.name)+'</strong>'+(x.phone ? '<span class="pmeta">'+esc(x.phone)+'</span>' : '')+(x.supId && suppliers.get(x.supId) ? '<span class="pmeta">نفسه مورد كمان</span>' : '')+'<span class="pmeta">'+fmt(inv.length)+' فاتورة · '+money(round(tot))+'</span></span><span class="pill '+cb[1]+'">'+cb[0]+'</span></button></li>';
   }).join('') : '<li class="note">'+(q ? 'مفيش عميل بالاسم ده.' : custF!=='all' ? 'مفيش عملاء في الفلتر ده.' : 'لسه ماسجلتش عملاء. ضيف أول عميل من فوق.')+'</li>';
+  if(list.length>shown.length) $('#custlist').insertAdjacentHTML('beforeend','<li class="note"><button type="button" class="btn sm" data-act="custmore">عرض كمان ('+fmt(list.length-shown.length)+' عميل لسه مخفي — أو دوّر بالاسم)</button></li>');
   if(c){
     var inv2 = custInvoices(c.id), t2 = 0; inv2.forEach(function(s){ t2 += s.total; });
     $('#cud-name').textContent = c.name; $('#cud-phone').textContent = [c.phone ? 'التليفون: '+c.phone : 'من غير تليفون', c.addr ? 'العنوان: '+c.addr : ''].filter(Boolean).join(' · ');
@@ -589,13 +598,14 @@ $('#cform').addEventListener('submit',function(e){
   var c = addCustomer(name,$('#cu-phone').value.trim(),$('#cu-addr').value.trim());
   $('#cform').reset(); toast('اتضاف العميل: '+name); selCust = c.id; render();
 });
-$('#cu-flt').addEventListener('click',function(e){ var b = e.target.closest('[data-flt]'); if(!b) return; custF = b.getAttribute('data-flt'); renderCust(); });
+$('#cu-flt').addEventListener('click',function(e){ var b = e.target.closest('[data-flt]'); if(!b) return; custF = b.getAttribute('data-flt'); custLim = 200; renderCust(); });
 $('#su-flt').addEventListener('click',function(e){ var b = e.target.closest('[data-flt]'); if(!b) return; supF = b.getAttribute('data-flt'); renderSup(); });
-$('#cu-q').addEventListener('input',debounce(function(){ custQ = $('#cu-q').value; renderCust(); },140));
+$('#cu-q').addEventListener('input',debounce(function(){ custQ = $('#cu-q').value; custLim = 200; renderCust(); },140));
 document.addEventListener('click',function(e){
   var b = e.target.closest('[data-act]'); if(!b) return;
   var act = b.dataset.act;
-  if(act==='opencust'){ selCust = b.dataset.id; pendingCEnt = null; render(); }
+  if(act==='custmore'){ custLim += 300; renderCust(); }
+  else if(act==='opencust'){ selCust = b.dataset.id; pendingCEnt = null; render(); }
   else if(act==='delcent'){
     var cx = selCust ? customers.get(selCust) : null; if(!cx || !isOwner()) return;
     if(pendingCEnt!==b.dataset.eid){ pendingCEnt = b.dataset.eid; render(); return; }

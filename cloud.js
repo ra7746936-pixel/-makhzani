@@ -1,7 +1,7 @@
-window.APP_VER = 'v69';
-(window.__F=window.__F||{})['cloud.js']='v69';
+window.APP_VER = 'v72';
+(window.__F=window.__F||{})['cloud.js']='v72';
 /* أقل نسخة مطلوبة لكل ملف (بتتغيّر بس للملف اللي اتغيّر فعلًا في التحديث) */
-window.FILE_MIN = {'fb.js':49,'app1.js':67,'app2.js':69,'app3.js':69,'app4.js':68,'app5.js':69,'app6.js':49,'qr.js':49,'cloud.js':69};
+window.FILE_MIN = {'fb.js':49,'app1.js':71,'app2.js':71,'app3.js':69,'app4.js':71,'app5.js':72,'app6.js':49,'qr.js':49,'cloud.js':71};
 /* رقم الدعم: بيتاخد من CONTACT_TEXT اللي في index.html */
 function cloudSup(){ var m = String(window.CONTACT_TEXT||'').match(/\d{8,}/); return m ? ': '+m[0] : ''; }
 /* مخزني — حساب المحل والاشتراك من السحابة (المرحلة 1).
@@ -464,7 +464,7 @@ window.addEventListener('fb-pend',function(){ if(typeof renderStatus==='function
 /* تشغيل بدون نت: خدمة التخزين على الجهاز (بتشتغل على https بس) */
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=69').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js?v=72').catch(function(){}); });
     /* لما تنزل نسخة جديدة: البرنامج بيعيد تحميل نفسه لوحده لو مفيش فاتورة مفتوحة، ولو فيه بيقولك تفتحه تاني بعد الفاتورة */
     var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){

@@ -1,4 +1,4 @@
-(window.__F=window.__F||{})['app1.js']='v67';
+(window.__F=window.__F||{})['app1.js']='v71';
 /* الحركة شغالة دايمًا (حتى لو ويندوز مقفّل الأنيميشن). تقدر توقفها بـ localStorage 'makhzani-motion' = 'reduce' */
 var noMotion = function(){ return document.documentElement.getAttribute('data-motion')==='reduce'; };
 (function(){ var m = 'full'; try{ if(localStorage.getItem('makhzani-motion')==='reduce') m = 'reduce'; }catch(e){} document.documentElement.setAttribute('data-motion',m); })();
@@ -142,6 +142,8 @@ var loginFx = (function(){
   /* الأصناف اللي بتتباع بالكيلو: الكمية بالكيلو، وبنعرض ونكتب بالجرام لو أقل من كيلو */
   var isKgU = function(u){ return /^(كيلو|كجم|كيلوجرام|kg)$/i.test(String(u||'').replace(/\s/g,'')); };
   var isKg = function(p){ return !!p && !p.svc && isKgU(p.unit); };
+  /* صنف بالكيلو بيتباع كيلو كامل بس: من غير نافذة الجرامات */
+  var isKgW = function(p){ return isKg(p) && !!p.kgw; };
   var wtTxt = function(q,u){
     if(isKgU(u)) return q<1 ? fmt(round(q*1000))+' جرام' : fmt(q)+' كيلو';
     return fmt(q)+(u ? ' '+u : '');
@@ -457,7 +459,7 @@ var loginFx = (function(){
         '<input type="number" inputmode="decimal" min="0" step="any" value="'+q2+'" data-qty="'+esc(id)+'" aria-label="الكمية">'+
         '<button type="button" data-act="inc" data-id="'+esc(id)+'" aria-label="زوّد">+</button></div>'+
         '<button type="button" class="rm" data-act="rm" data-id="'+esc(id)+'" aria-label="شيل من الفاتورة">×</button>'+
-        (isKg(p) ? '<label class="cl-g">الوزن بالجرام <input type="number" inputmode="numeric" min="0" step="any" value="'+round(q2*1000)+'" data-gram="'+esc(id)+'" aria-label="الوزن بالجرام"> جرام</label>' : '')+'</li>';
+        (isKg(p) && !p.kgw ? '<label class="cl-g">الوزن بالجرام <input type="number" inputmode="numeric" min="0" step="any" value="'+round(q2*1000)+'" data-gram="'+esc(id)+'" aria-label="الوزن بالجرام"> جرام</label>' : '')+'</li>';
     }).join('') : '<li class="note">اضغط على الأصناف اللي عايز تبيعها.</li>';
     if(!typing) $('#cart').innerHTML = cartHtml;
     var dr = $('#disc-row'); if(dr) dr.hidden = !canPrice();

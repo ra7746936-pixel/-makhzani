@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0A070D">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=72">
 <script>
 /* ===== إعدادات الترخيص: للنسخة اللي بتبعتها للعملاء بس ===== */
 var LICENSE_PUBLIC_KEY = '';
@@ -32,12 +32,12 @@ setTimeout(function(){
 </script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img src="logo-lg.png?v=69" alt="" width="132" height="132"></picture><b id="sp-t">مخزني</b><div class="sp-bar"><i></i></div></div>
+<div id="splash" aria-hidden="true"><picture><source srcset="logo-lg.webp?v=72" type="image/webp"><img src="logo-lg.png?v=72" alt="" width="132" height="132"></picture><b id="sp-t">مخزني</b><div class="sp-bar"><i></i></div></div>
 <script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("mk-sp")){s.parentNode.removeChild(s);return;}sessionStorage.setItem("mk-sp","1");}catch(e){}setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);},1300);})();</script>
 <div class="wrap" id="app" dir="rtl" lang="ar">
   <header class="top">
     <div class="brand">
-      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=69" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=69" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
+      <h1 class="brandh"><picture><source srcset="logo-sm.webp?v=72" type="image/webp"><img class="brand-logo" src="logo-sm.png?v=72" alt="" width="44" height="44" decoding="async"></picture><span>مخزني</span></h1>
       <div class="brand-r"><button id="theme-btn" class="btn ghost sm theme-btn" type="button" aria-label="تبديل بين الوضع الفاتح والغامق" title="فاتح / غامق">☀</button><span id="who" class="chip who"></span><button id="lock-now" class="btn ghost sm" type="button" data-act="logout" hidden>قفل</button><span id="sync" class="chip">بيحمّل…</span></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="الشاشات">
@@ -142,6 +142,9 @@ setTimeout(function(){
           <div>
             <label for="f-unit">الوحدة (بتتباع بإيه؟)</label>
             <select id="f-unit"><option value="">قطعة</option><option>متر</option><option>كيلو</option><option>جرام</option><option>لتر</option></select>
+          </div>
+          <div id="f-kgw-wrap" hidden>
+            <label class="chk"><input type="checkbox" id="f-kgw"> بيتباع بالكيلو الكامل بس (الضغطة تضيف 1 كيلو من غير شاشة الجرامات)</label>
           </div>
           <div>
             <label for="f-pack">عدد القطع في الكرتونة (اختياري)</label>
@@ -692,7 +695,7 @@ setTimeout(function(){
 
 <div id="cloud" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=72" type="image/webp"><img class="login-logo" src="logo-lg.png?v=72" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="cd-title">بيتصل…</h2>
     <div class="fx-load" id="cd-load" hidden><i></i></div>
@@ -714,7 +717,7 @@ setTimeout(function(){
 
 <div id="lock" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=72" type="image/webp"><img class="login-logo" src="logo-lg.png?v=72" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="lock-title">التطبيق محتاج تفعيل</h2>
     <p class="hint" id="lock-msg"></p>
@@ -738,7 +741,7 @@ setTimeout(function(){
 
 <div id="auth" class="lock" dir="rtl" hidden>
   <div class="panel lock-card">
-    <picture><source srcset="logo-lg.webp?v=69" type="image/webp"><img class="login-logo" src="logo-lg.png?v=69" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
+    <picture><source srcset="logo-lg.webp?v=72" type="image/webp"><img class="login-logo" src="logo-lg.png?v=72" alt="Eng.Ramzy" width="150" height="150" decoding="async"></picture>
     <h1>مخزني</h1>
     <h2 id="au-title">تسجيل الدخول</h2>
     <div class="fx-load" id="au-load" hidden><i></i></div>
@@ -795,14 +798,14 @@ setTimeout(function(){
   </div>
 </div>
 
-<script src="fb.js?v=69" charset="utf-8"></script>
-<script src="app1.js?v=69" charset="utf-8"></script>
-<script src="app2.js?v=69" charset="utf-8"></script>
-<script src="app3.js?v=69" charset="utf-8"></script>
-<script src="cloud.js?v=69" charset="utf-8"></script>
-<script src="app4.js?v=69" charset="utf-8"></script>
-<script src="qr.js?v=69" charset="utf-8"></script>
-<script src="app6.js?v=69" charset="utf-8"></script>
-<script src="app5.js?v=69" charset="utf-8"></script>
+<script src="fb.js?v=72" charset="utf-8"></script>
+<script src="app1.js?v=72" charset="utf-8"></script>
+<script src="app2.js?v=72" charset="utf-8"></script>
+<script src="app3.js?v=72" charset="utf-8"></script>
+<script src="cloud.js?v=72" charset="utf-8"></script>
+<script src="app4.js?v=72" charset="utf-8"></script>
+<script src="qr.js?v=72" charset="utf-8"></script>
+<script src="app6.js?v=72" charset="utf-8"></script>
+<script src="app5.js?v=72" charset="utf-8"></script>
 </body>
 </html>
